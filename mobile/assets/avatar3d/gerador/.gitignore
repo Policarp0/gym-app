@@ -1,0 +1,5 @@
+ara3d-data*
+*.tgz
+*.pkl
+glb/
+__pycache__/
