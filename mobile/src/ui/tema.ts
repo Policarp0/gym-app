@@ -29,6 +29,9 @@ const escuro = {
   perigo: '#EF4444',
   perigoEscura: '#B91C1C',
   chama: '#FF9F0A',
+    /** Músculo principal (agonista) e auxiliares (sinergistas): textos, pílulas e ilustrações. */
+    agonista: '#FFD400',
+    sinergista: '#FF9F0A',
   chamaEscura: '#B86E00',
   neutro: '#2E2E33',
   neutroEscura: '#1A1A1D',
@@ -66,6 +69,9 @@ const claro: Paleta = {
   perigo: '#DC2626',
   perigoEscura: '#991B1B',
   chama: '#F08C00',
+    /** Músculo principal (agonista) e auxiliares (sinergistas): textos, pílulas e ilustrações. */
+    agonista: '#FFD400',
+    sinergista: '#FF9F0A',
   chamaEscura: '#A35F00',
   neutro: '#E4E4E7',
   neutroEscura: '#C4C4CA',

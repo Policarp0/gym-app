@@ -2,10 +2,10 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import { IMAGENS_EXERCICIOS } from '@/catalogo/imagens';
-import { EXERCICIOS_POR_ID } from '@/domain/catalogo';
+import { EXERCICIOS_POR_ID, MUSCULOS_POR_ID } from '@/domain/catalogo';
 
-import { Icone, type NomeDoIcone } from './componentes';
-import { cores, raio } from './tema';
+import { Icone, Texto, type NomeDoIcone } from './componentes';
+import { cores, fontes, raio } from './tema';
 
 const iconePorEquipamento: Record<string, NomeDoIcone> = {
   Barra: 'weight-lifter',
@@ -39,6 +39,38 @@ export function ImagemDoExercicio({ id, tamanho = 64 }: { id: string; tamanho?: 
       ) : (
         <Icone nome={iconePorEquipamento[ex?.equipamento ?? ''] ?? 'dumbbell'} tamanho={tamanho * 0.5} cor={cores.textoSecundario} />
       )}
+    </View>
+  );
+}
+
+function Linha({ cor, rotulo, nomes, compacto }: { cor: string; rotulo: string; nomes: string[]; compacto?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: cor, marginTop: compacto ? 4 : 6 }} />
+      <Texto v={compacto ? 'legenda' : 'corpo'} linhas={compacto ? 1 : undefined} style={{ flex: 1 }}>
+        <Texto v={compacto ? 'legenda' : 'forte'} style={{ fontFamily: fontes.corpoForte }}>
+          {rotulo}:{' '}
+        </Texto>
+        {nomes.join(', ')}
+      </Texto>
+    </View>
+  );
+}
+
+/**
+ * Mostra por escrito o músculo principal (agonista) e os que ajudam (sinergistas).
+ * As cores são as mesmas das ilustrações: amarelo = agonista, laranja = sinergista.
+ */
+export function MusculosDoExercicio({ id, compacto }: { id: string; compacto?: boolean }) {
+  const ex = EXERCICIOS_POR_ID.get(id);
+  if (!ex) return null;
+  const nome = (m: string) => MUSCULOS_POR_ID.get(m)?.nome ?? m;
+  const agonistas = ex.envolvimentos.filter((e) => e.papel === 'primario').map((e) => nome(e.musculoId));
+  const sinergistas = ex.envolvimentos.filter((e) => e.papel === 'secundario').map((e) => nome(e.musculoId));
+  return (
+    <View style={{ gap: compacto ? 2 : 6 }}>
+      <Linha cor={cores.agonista} rotulo={compacto ? 'Principal' : 'Principal (agonista)'} nomes={agonistas} compacto={compacto} />
+      {sinergistas.length ? <Linha cor={cores.sinergista} rotulo={compacto ? 'Ajudam' : 'Ajudam (sinergistas)'} nomes={sinergistas} compacto={compacto} /> : null}
     </View>
   );
 }

@@ -4,7 +4,7 @@ import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useRepo } from '@/data/contexto';
-import { EXERCICIOS_POR_ID, MUSCULOS_POR_ID, nomeDoExercicio } from '@/domain/catalogo';
+import { EXERCICIOS_POR_ID, nomeDoExercicio } from '@/domain/catalogo';
 import { ErroDeDominio } from '@/domain/erros';
 import {
   corrigirInicio,
@@ -21,7 +21,7 @@ import { DIA_MS, indiceDoDia, inicioDaSemana } from '@/domain/semana';
 import type { Serie, Sessao } from '@/domain/tipos';
 import { reagendarLembrete } from '@/servicos/lembrete';
 import { BarraDeProgresso, Botao, BotaoIcone, BotaoTexto, Icone, Pilula, Texto, vibrar } from '@/ui/componentes';
-import { ImagemDoExercicio } from '@/ui/exercicio';
+import { ImagemDoExercicio, MusculosDoExercicio } from '@/ui/exercicio';
 import { prepararSelecao } from '@/ui/selecao';
 import { cores, espaco, fontes, raio } from '@/ui/tema';
 
@@ -263,7 +263,6 @@ export default function TelaDaSessao() {
 
   const restante = descanso ? Math.max(0, Math.ceil((descanso.fim - agora) / 1000)) : 0;
   const tempoDeTreino = Math.floor((agora - sessao.inicio) / 1000);
-  const musculos = (exercicio?.envolvimentos ?? []).map((e) => ({ nome: MUSCULOS_POR_ID.get(e.musculoId)?.nome ?? '', primario: e.papel === 'primario' }));
   const historico = anterior[ex.exercicioId] ?? [];
 
   return (
@@ -327,11 +326,7 @@ export default function TelaDaSessao() {
             <Texto v="titulo" linhas={2} style={{ fontSize: 24, lineHeight: 26 }}>
               {exercicio?.nome ?? 'Exercício'}
             </Texto>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-              {musculos.map((m) => (
-                <Pilula key={m.nome} texto={m.nome} cor={m.primario ? cores.primaria : cores.superficie2} corTexto={m.primario ? cores.textoInverso : cores.textoSecundario} />
-              ))}
-            </View>
+            <MusculosDoExercicio id={ex.exercicioId} compacto />
             {ex.series.length === 0 ? <BotaoTexto titulo="Aparelho ocupado? Trocar" icone="swap-horizontal" cor={cores.primariaTexto} aoTocar={trocar} /> : null}
           </View>
         </View>

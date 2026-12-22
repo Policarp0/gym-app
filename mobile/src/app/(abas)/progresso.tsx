@@ -1,18 +1,19 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { AvatarMuscular, intensidadesDaSemana, META_DE_SERIES, PainelDoMusculo, progressoDoMusculo, type Sexo } from '@/avatar3d';
 
 import { useConsulta } from '@/data/contexto';
-import { EXERCICIOS_POR_ID, nomeDoExercicio } from '@/domain/catalogo';
+import { EXERCICIOS_POR_ID, MUSCULOS_POR_ID, nomeDoExercicio } from '@/domain/catalogo';
 import { chaveDaSemana, fimDaSemana, inicioDaSemana, somarSemanas } from '@/domain/semana';
 import { volumePorMusculo } from '@/domain/volume';
-import { BotaoIcone, Cartao, Icone, Texto, vibrar } from '@/ui/componentes';
+import { BotaoIcone, BotaoTexto, Cartao, Icone, Texto, vibrar } from '@/ui/componentes';
 import { ImagemDoExercicio } from '@/ui/exercicio';
-import { MapaMuscular } from '@/ui/mapaMuscular';
+import { FalaDoMascote } from '@/ui/mascote';
+import { useModoDoTema } from '@/ui/modo';
 import { Tela } from '@/ui/tela';
-import { cores, espaco, fontes, raio } from '@/ui/tema';
-
-type Visao = 'series' | 'tonelagem';
+import { cores, espaco } from '@/ui/tema';
 
 function rotuloDaSemana(inicio: number, atual: number) {
   if (inicio === atual) return 'Esta semana';
@@ -32,53 +33,43 @@ function formatarToneladas(kg: number) {
   return kg >= 1000 ? `${(kg / 1000).toFixed(1).replace('.', ',')}t` : `${Math.round(kg)}kg`;
 }
 
-function Alternador({ visao, aoMudar }: { visao: Visao; aoMudar: (v: Visao) => void }) {
-  const opcoes: { id: Visao; nome: string }[] = [
-    { id: 'series', nome: 'Séries efetivas' },
-    { id: 'tonelagem', nome: 'Tonelagem' },
-  ];
-  return (
-    <View style={{ flexDirection: 'row', backgroundColor: cores.superficie, borderRadius: raio.m, padding: 4, borderWidth: 2, borderColor: cores.borda }}>
-      {opcoes.map((o) => {
-        const ativo = o.id === visao;
-        return (
-          <Pressable
-            key={o.id}
-            onPress={() => (vibrar('leve'), aoMudar(o.id))}
-            style={{ flex: 1, paddingVertical: 10, borderRadius: raio.p, alignItems: 'center', backgroundColor: ativo ? cores.primaria : 'transparent' }}>
-            <Texto v="forte" cor={ativo ? cores.textoInverso : cores.textoSecundario} style={{ fontFamily: fontes.corpoPesado, fontSize: 13 }}>
-              {o.nome}
-            </Texto>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 export default function Progresso() {
   const atual = inicioDaSemana(Date.now());
   const [semana, setSemana] = useState(atual);
-  const [visao, setVisao] = useState<Visao>('series');
+  const [musculo, setMusculo] = useState<string | null>(null);
+  const { modo } = useModoDoTema();
 
   const { dados } = useConsulta(
     async (r) => {
-      const sessoes = await r.sessoesEntre(semana, fimDaSemana(semana));
+      // 8 semanas até a semana escolhida: o painel do músculo mostra a evolução nesse período.
+      const historico = await r.sessoesEntre(somarSemanas(semana, -7), fimDaSemana(semana));
+      const sessoes = historico.filter((s) => s.inicio >= semana);
       const volume = volumePorMusculo(sessoes, EXERCICIOS_POR_ID);
-      const praticados = await r.exerciciosPraticados();
-      return { sessoes, volume, praticados };
+      const [praticados, sexo] = await Promise.all([r.exerciciosPraticados(), r.config('sexo')]);
+      return { historico, sessoes, volume, praticados, sexo: (sexo === 'feminino' ? 'feminino' : 'masculino') as Sexo };
     },
     [semana],
   );
 
-  const valores: Record<string, number> = {};
-  let total = 0;
-  for (const [id, v] of dados?.volume ?? []) {
-    valores[id] = visao === 'series' ? v.seriesEfetivas : v.tonelagem;
-    total += visao === 'series' ? v.seriesEfetivas : v.tonelagem;
+  // Referência para "agora" dentro da semana escolhida (hoje, ou o fim de uma semana passada).
+  const agoraDaSemana = Math.min(Date.now(), fimDaSemana(semana) - 1);
+  const intensidades = useMemo(
+    () => (dados ? intensidadesDaSemana(dados.sessoes, EXERCICIOS_POR_ID, agoraDaSemana) : {}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dados, semana],
+  );
+  const progresso = useMemo(
+    () => (dados && musculo ? progressoDoMusculo(musculo, dados.historico, EXERCICIOS_POR_ID, agoraDaSemana) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dados, musculo, semana],
+  );
+
+  let totalSeries = 0;
+  let totalTonelagem = 0;
+  for (const v of dados?.volume.values() ?? []) {
+    totalSeries += v.seriesEfetivas;
+    totalTonelagem += v.tonelagem;
   }
-  const valoresParaCalor: Record<string, number> = {};
-  for (const [id, v] of dados?.volume ?? []) valoresParaCalor[id] = v.seriesEfetivas;
 
   return (
     <Tela>
@@ -89,31 +80,55 @@ export default function Progresso() {
         <View style={{ alignItems: 'center' }}>
           <Texto v="subtitulo">{rotuloDaSemana(semana, atual)}</Texto>
           <Texto v="legenda">
-            {dados?.sessoes.length ?? 0} {dados?.sessoes.length === 1 ? 'sessão' : 'sessões'} · {visao === 'series' ? `${formatarSeries(total)} séries efetivas` : formatarToneladas(total)}
+            {dados?.sessoes.length ?? 0} {dados?.sessoes.length === 1 ? 'sessão' : 'sessões'} · {formatarSeries(totalSeries)} séries efetivas · {formatarToneladas(totalTonelagem)}
           </Texto>
         </View>
         <BotaoIcone icone="chevron-right" rotulo="Próxima semana" aoTocar={() => semana < atual && setSemana(somarSemanas(semana, 1))} cor={semana < atual ? cores.texto : cores.borda} />
       </View>
 
-      <Alternador visao={visao} aoMudar={setVisao} />
-
-      <MapaMuscular
-        valores={valores}
-        seriesEfetivas={valoresParaCalor}
-        formato={(v) => (visao === 'series' ? formatarSeries(v) : formatarToneladas(v))}
-        aoSelecionar={(id) => router.push({ pathname: '/musculo/[id]', params: { id, semana: chaveDaSemana(semana) } })}
-      />
-      <Texto v="legenda">
-        Toque num músculo para ver a evolução. Série efetiva = RIR de 0 a 3; músculo secundário conta meia série.
+      {dados ? (
+        <View style={{ marginHorizontal: -espaco.l }}>
+          <AvatarMuscular
+            sexo={dados.sexo}
+            modo={modo}
+            corDeFundo={cores.fundo}
+            intensidades={intensidades}
+            selecionado={musculo}
+            onSelecionar={(m) => {
+              if (m) vibrar('leve');
+              setMusculo(m);
+            }}
+            style={{ height: 470 }}
+          />
+        </View>
+      ) : (
+        <View style={{ height: 470 }} />
+      )}
+      <Texto v="legenda" centro>
+        Arraste para girar e toque num músculo. Quanto mais amarelo, mais perto da meta de {META_DE_SERIES} séries efetivas na semana.
       </Texto>
+
+      {musculo && progresso ? (
+        <>
+          <PainelDoMusculo
+            nome={MUSCULOS_POR_ID.get(musculo)?.nome ?? musculo}
+            progresso={progresso}
+            agora={agoraDaSemana}
+            modo={modo}
+            onAbrirExercicio={(id) => router.push(`/exercicio/${id}`)}
+          />
+          <BotaoTexto
+            titulo="Ver todos os detalhes do músculo"
+            icone="arrow-right"
+            cor={cores.primariaTexto}
+            aoTocar={() => router.push({ pathname: '/musculo/[id]', params: { id: musculo, semana: chaveDaSemana(semana) } })}
+          />
+        </>
+      ) : null}
 
       <Texto v="subtitulo">Evolução por exercício</Texto>
       {(dados?.praticados ?? []).length === 0 ? (
-        <Cartao>
-          <Texto v="legenda" centro>
-            Registre seus treinos e a evolução de cada exercício aparece aqui.
-          </Texto>
-        </Cartao>
+        <FalaDoMascote personagem="shake" humor="neutro" texto="Faça o primeiro treino e eu mostro sua evolução aqui." />
       ) : (
         (dados?.praticados ?? []).slice(0, 15).map((p) => (
           <Cartao key={p.exercicioId} aoTocar={() => router.push(`/exercicio/${p.exercicioId}`)} style={{ padding: espaco.s }}>

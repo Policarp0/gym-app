@@ -15,7 +15,7 @@ const intensidades = useMemo(() => intensidadesDaSemana(sessoes, EXERCICIOS_POR_
 - **Gestos:** arrastar na horizontal gira, pinça aproxima, toque seleciona. A rolagem vertical da tela continua funcionando.
 - **Memorize `intensidades`:** um objeto novo a cada render faz o avatar redesenhar à toa.
 - **Encoste o avatar nas bordas da tela** (margem negativa, se a tela tiver padding), porque aproximado ele passa da largura.
-- **Fontes:** Nunito 600, 700, 800 e 900 precisam estar carregadas.
+- **Fontes:** usa Inter e Barlow Condensed, já carregadas pelo app.
 - **Cor:** a meta padrão é 10 séries efetivas por semana (`META_DE_SERIES`), ajustável por parâmetro.
 
 ## Modelos

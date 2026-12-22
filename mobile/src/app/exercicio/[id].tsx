@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useConsulta } from '@/data/contexto';
-import { EXERCICIOS_POR_ID, MUSCULOS_POR_ID } from '@/domain/catalogo';
+import { EXERCICIOS_POR_ID } from '@/domain/catalogo';
 import { evolucaoDoExercicio } from '@/domain/volume';
 import { Cartao, Icone, Pilula, Texto } from '@/ui/componentes';
-import { ImagemDoExercicio } from '@/ui/exercicio';
+import { ImagemDoExercicio, MusculosDoExercicio } from '@/ui/exercicio';
 import { GraficoDeLinha } from '@/ui/graficos';
 import { FalaDoMascote } from '@/ui/mascote';
 import { Cabecalho, Tela } from '@/ui/tela';
@@ -40,17 +40,12 @@ export default function DetalheDoExercicio() {
         <View style={{ alignItems: 'center' }}>
           <ImagemDoExercicio id={id} tamanho={200} />
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ flexDirection: 'row' }}>
           <Pilula texto={exercicio.equipamento} icone="tools" />
-          {exercicio.envolvimentos.map((e) => (
-            <Pilula
-              key={e.musculoId}
-              texto={MUSCULOS_POR_ID.get(e.musculoId)?.nome ?? e.musculoId}
-              cor={e.papel === 'primario' ? cores.primaria : cores.superficie2}
-              corTexto={e.papel === 'primario' ? cores.textoInverso : cores.textoSecundario}
-            />
-          ))}
         </View>
+        <Cartao>
+          <MusculosDoExercicio id={id} />
+        </Cartao>
         {exercicio.instrucoes?.length ? (
           <Cartao>
             <Texto v="rotulo">Como fazer</Texto>

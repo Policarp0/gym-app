@@ -315,7 +315,7 @@ const estilos = StyleSheet.create({
   caixa: { overflow: 'hidden' },
   cheia: { flex: 1 },
   erro: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  textoErro: { color: '#A1A1AA', fontFamily: 'Nunito_700Bold', fontSize: 15, textAlign: 'center' },
+  textoErro: { color: '#A1A1AA', fontFamily: 'Inter_700Bold', fontSize: 15, textAlign: 'center' },
   botao: {
     position: 'absolute',
     right: 12,
@@ -330,5 +330,5 @@ const estilos = StyleSheet.create({
     backgroundColor: '#161618',
   },
   botaoClaro: { borderColor: '#DADADF', backgroundColor: '#FFFFFF' },
-  textoBotao: { color: '#FFFFFF', fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
+  textoBotao: { color: '#FFFFFF', fontFamily: 'Inter_800ExtraBold', fontSize: 14 },
 });

@@ -3,11 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { EQUIPAMENTOS, EXERCICIOS, MUSCULOS, MUSCULOS_POR_ID } from '@/domain/catalogo';
+import { EQUIPAMENTOS, EXERCICIOS, MUSCULOS } from '@/domain/catalogo';
 import { ErroDeDominio } from '@/domain/erros';
 import type { Exercicio } from '@/domain/tipos';
 import { Campo, Icone, Pilula, Texto, vibrar } from '@/ui/componentes';
-import { ImagemDoExercicio } from '@/ui/exercicio';
+import { ImagemDoExercicio, MusculosDoExercicio } from '@/ui/exercicio';
 import { limparSelecao, selecaoPendente } from '@/ui/selecao';
 import { Cabecalho } from '@/ui/tela';
 import { cores, espaco, fontes, raio } from '@/ui/tema';
@@ -104,8 +104,6 @@ export default function Catalogo() {
         initialNumToRender={12}
         renderItem={({ item }) => {
           const ja = selecao?.jaEscolhidos.includes(item.id) ?? false;
-          const prim = item.envolvimentos.filter((x) => x.papel === 'primario').map((x) => MUSCULOS_POR_ID.get(x.musculoId)?.nome);
-          const sec = item.envolvimentos.filter((x) => x.papel === 'secundario').map((x) => MUSCULOS_POR_ID.get(x.musculoId)?.nome);
           return (
             <Pressable
               onPress={() => escolher(item)}
@@ -127,10 +125,7 @@ export default function Catalogo() {
                 <Texto v="forte" linhas={2}>
                   {item.nome}
                 </Texto>
-                <Texto v="legenda" linhas={1}>
-                  {prim.join(', ')}
-                  {sec.length ? ` · ${sec.join(', ')}` : ''}
-                </Texto>
+                <MusculosDoExercicio id={item.id} compacto />
                 <Pilula texto={item.equipamento} />
               </View>
               {selecao ? (
