@@ -41,7 +41,10 @@ function formatarCarga(c: number) {
 /** Campo numérico com botões − e +; aceita digitação direta. */
 function Ajustador({ rotulo, valor, passo, aoMudar, sufixo, decimal }: { rotulo: string; valor: number; passo: number; aoMudar: (v: number) => void; sufixo?: string; decimal?: boolean }) {
   const [texto, setTexto] = useState(formatarCarga(valor));
-  useEffect(() => setTexto(formatarCarga(valor)), [valor]);
+  useEffect(() => {
+    // Só reescreve o campo quando o valor muda por fora (botões − e +), para não atrapalhar a digitação.
+    setTexto((atual) => (Number(atual.replace(',', '.')) === valor ? atual : formatarCarga(valor)));
+  }, [valor]);
   return (
     <View style={{ flex: 1, gap: 6 }}>
       <Texto v="rotulo" centro>
@@ -54,7 +57,12 @@ function Ajustador({ rotulo, valor, passo, aoMudar, sufixo, decimal }: { rotulo:
         <TextInput
           accessibilityLabel={rotulo}
           value={texto}
-          onChangeText={setTexto}
+          onChangeText={(t) => {
+            setTexto(t);
+            // Aplica na hora: o usuário pode tocar em "Concluir série" sem fechar o teclado.
+            const n = Number(t.replace(',', '.'));
+            if (t.trim() !== '' && Number.isFinite(n) && n >= 0) aoMudar(decimal ? Math.round(n * 100) / 100 : Math.round(n));
+          }}
           onEndEditing={() => {
             const n = Number(texto.replace(',', '.'));
             if (Number.isFinite(n) && n >= 0) aoMudar(decimal ? Math.round(n * 100) / 100 : Math.round(n));

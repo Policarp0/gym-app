@@ -51,6 +51,7 @@ export default function Entrar() {
         bordas={['bottom']}
         rodape={<Botao grande titulo={modo === 'entrar' ? 'Entrar' : 'Criar conta'} aoTocar={enviar} desabilitado={!valido || !configurado} carregando={enviando} />}>
         <FalaDoMascote
+          personagem="tata"
           humor="feliz"
           texto={
             configurado

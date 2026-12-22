@@ -65,7 +65,11 @@ export default function BoasVindas() {
       botao: 'Começar',
       conteudo: (
         <View style={{ alignItems: 'center', gap: espaco.xl, paddingTop: espaco.xxl }}>
-          <Mascote humor="feliz" tamanho={140} />
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+            <Mascote personagem="franco" humor="feliz" tamanho={105} />
+            <Mascote personagem="shake" humor="feliz" tamanho={170} />
+            <Mascote personagem="tata" humor="feliz" tamanho={105} />
+          </View>
           <Texto v="display" centro>
             Bora treinar?
           </Texto>
@@ -80,7 +84,7 @@ export default function BoasVindas() {
       botao: 'Continuar',
       conteudo: (
         <View style={{ gap: espaco.xl }}>
-          <FalaDoMascote humor="neutro" texto="Primeiro, como posso te chamar?" />
+          <FalaDoMascote personagem="shake" humor="feliz" texto="E aí! Eu sou o Shake. A cada treino da semana eu encho um pouco. Como posso te chamar?" />
           <Campo autoFocus value={nome} onChangeText={setNome} placeholder="Seu nome" maxLength={30} returnKeyType="next" onSubmitEditing={() => nome.trim().length >= 2 && setPasso(2)} />
         </View>
       ),
@@ -90,7 +94,7 @@ export default function BoasVindas() {
       botao: 'Continuar',
       conteudo: (
         <View style={{ gap: espaco.xl }}>
-          <FalaDoMascote humor="neutro" texto={`Prazer, ${nome.trim()}! Para montar seu avatar de progresso muscular, você é:`} />
+          <FalaDoMascote personagem="shake" humor="neutro" texto={`Prazer, ${nome.trim()}! Para montar seu avatar de progresso muscular, você é:`} />
           <View style={{ flexDirection: 'row', gap: espaco.m }}>
             <Opcao titulo="Homem" icone="gender-male" selecionada={sexo === 'masculino'} aoTocar={() => setSexo('masculino')} />
             <Opcao titulo="Mulher" icone="gender-female" selecionada={sexo === 'feminino'} aoTocar={() => setSexo('feminino')} />
@@ -103,7 +107,7 @@ export default function BoasVindas() {
       botao: 'Tudo pronto',
       conteudo: (
         <View style={{ gap: espaco.xl }}>
-          <FalaDoMascote humor="cobrando" texto="Eu te aviso quando sua semana estiver em risco. Qual o melhor horário?" />
+          <FalaDoMascote personagem="franco" humor="cobrando" texto="Eu te aviso quando sua semana estiver em risco. Qual o melhor horário?" />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.s }}>
             {HORARIOS.map((h) => (
               <Pressable

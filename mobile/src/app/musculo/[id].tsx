@@ -82,7 +82,7 @@ export default function DetalheDoMusculo() {
           </Cartao>
         </View>
 
-        <FalaDoMascote humor={series >= META_SEMANAL_DE_SERIES ? 'orgulhoso' : 'neutro'} texto={fala} tamanho={52} />
+        <FalaDoMascote personagem="shake" humor={series >= META_SEMANAL_DE_SERIES ? 'orgulhoso' : 'neutro'} texto={fala} tamanho={64} />
 
         <Cartao>
           <Texto v="rotulo">Últimas {SEMANAS} semanas (séries efetivas)</Texto>
@@ -102,7 +102,7 @@ export default function DetalheDoMusculo() {
           (dados?.porExercicio ?? []).map(([exId, v]) => (
             <Cartao key={exId} aoTocar={() => router.push(`/exercicio/${exId}`)} style={{ padding: espaco.s }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.m }}>
-                <ImagemDoExercicio id={exId} tamanho={52} />
+                <ImagemDoExercicio id={exId} tamanho={64} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <Texto v="forte" linhas={1}>
                     {nomeDoExercicio(exId)}

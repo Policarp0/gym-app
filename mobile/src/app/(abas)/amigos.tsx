@@ -54,7 +54,7 @@ export default function Amigos() {
     return (
       <Tela>
         <Texto v="titulo">Amigos</Texto>
-        <FalaDoMascote humor="feliz" texto="Treinar com amigos é mais fácil! Crie uma conta para adicionar amigos e acompanhar a ofensiva de cada um." />
+        <FalaDoMascote personagem="tata" humor="feliz" texto="Treinar com amigos é mais fácil! Crie uma conta para adicionar amigos e acompanhar a ofensiva de cada um." />
         <Cartao>
           <View style={{ gap: espaco.m }}>
             {[
@@ -132,7 +132,7 @@ export default function Amigos() {
       {amigos === null ? (
         <ActivityIndicator color={cores.primaria} />
       ) : amigos.length === 0 ? (
-        <FalaDoMascote humor="neutro" texto="Ainda ninguém por aqui. Compartilhe seu código!" tamanho={52} />
+        <FalaDoMascote personagem="tata" humor="neutro" texto="Treinar com gente boa é mais gostoso. Compartilhe seu código e chama um amigo!" />
       ) : (
         amigos.map((a) => (
           <Cartao key={a.id} aoTocar={() => router.push(`/amigo/${a.id}`)}>

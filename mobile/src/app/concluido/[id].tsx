@@ -69,7 +69,7 @@ export default function Concluido() {
     <Tela bordas={['top', 'bottom']} rodape={<Botao grande titulo="Continuar" aoTocar={() => router.replace('/')} />}>
       <View style={{ alignItems: 'center', gap: espaco.l, paddingTop: espaco.xl }}>
         <Animated.View style={{ transform: [{ scale: escala }] }}>
-          <Mascote humor={semanaFechada ? 'orgulhoso' : completa ? 'feliz' : 'triste'} tamanho={150} />
+          <Mascote personagem="shake" humor={completa ? 'feliz' : 'triste'} nivel={completa ? (status.meta ? status.concluidos / status.meta : 1) : undefined} tamanho={170} />
         </Animated.View>
         <Texto v="display" centro cor={completa ? cores.primariaTexto : cores.texto}>
           {titulo}
@@ -94,7 +94,7 @@ export default function Concluido() {
         <Numero rotulo="Toneladas" valor={(tonelagem / 1000).toFixed(1).replace('.', ',')} />
       </View>
 
-      <FalaDoMascote humor={completa ? 'feliz' : 'triste'} texto={fala} />
+      <FalaDoMascote personagem={semanaFechada ? 'tata' : 'shake'} humor={semanaFechada ? 'orgulhoso' : completa ? 'feliz' : 'neutro'} texto={fala} />
     </Tela>
   );
 }

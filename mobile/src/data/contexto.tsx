@@ -7,6 +7,14 @@ import { Repositorio } from './repositorio';
 
 /** Adaptador do expo-sqlite para a porta Banco. */
 function adaptar(db: SQLite.SQLiteDatabase): Banco {
+  // As transações rodam uma de cada vez, na ordem em que foram pedidas. Sem isso, duas gravações
+  // seguidas (ex.: registrar séries rápido) abrem transações sobrepostas e o SQLite recusa.
+  let fila: Promise<unknown> = Promise.resolve();
+  const emFila = (tarefa: () => Promise<void>) => {
+    const proxima = fila.then(() => db.withTransactionAsync(tarefa));
+    fila = proxima.catch(() => undefined);
+    return proxima;
+  };
   return {
     exec: (sql) => db.execAsync(sql),
     run: async (sql, params = []) => {
@@ -14,7 +22,7 @@ function adaptar(db: SQLite.SQLiteDatabase): Banco {
     },
     all: (sql, params = []) => db.getAllAsync(sql, params),
     first: (sql, params = []) => db.getFirstAsync(sql, params),
-    transacao: (tarefa) => db.withTransactionAsync(tarefa),
+    transacao: emFila,
   };
 }
 

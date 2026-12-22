@@ -39,8 +39,8 @@ export default function Treinos() {
                   {resumoDosMusculos(t)}
                 </Texto>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
-                  <Pilula texto={`${t.itens.length} exercícios`} />
-                  <Pilula texto={`${series} séries`} />
+                  <Pilula texto={`${t.itens.length} ${t.itens.length === 1 ? "exercício" : "exercícios"}`} />
+                  <Pilula texto={`${series} ${series === 1 ? "série" : "séries"}`} />
                 </View>
               </View>
               <Icone nome="pencil" cor={cores.textoSecundario} />

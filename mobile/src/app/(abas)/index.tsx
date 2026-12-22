@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { useConsulta, useRepo } from '@/data/contexto';
@@ -6,7 +7,7 @@ import { semanaEmRisco, statusDaSemana, type SituacaoDoTreino } from '@/domain/p
 import { iniciarSessao, totalDeSeries } from '@/domain/sessao';
 import { diasRestantes, fimDaSemana, indiceDoDia, inicioDaSemana } from '@/domain/semana';
 import { BarraDeProgresso, Botao, Cartao, Chama, Icone, Pilula, Texto, vibrar } from '@/ui/componentes';
-import { FalaDoMascote, type Humor } from '@/ui/mascote';
+import { FalaDoMascote, falaDoMascote, type Personagem } from '@/ui/mascote';
 import { Tela } from '@/ui/tela';
 import { cores, coresDoTreino, espaco, fontes, raio } from '@/ui/tema';
 
@@ -21,6 +22,7 @@ const rotuloSituacao = (): Record<SituacaoDoTreino, { texto: string; cor: string
 
 export default function Inicio() {
   const { repo, mudou } = useRepo();
+  const [sorteio] = useState(Math.random);
   const { dados } = useConsulta(async (r) => {
     const agora = Date.now();
     const [nome, treinos, sessoes, ofensiva, emAndamento] = await Promise.all([
@@ -41,19 +43,23 @@ export default function Inicio() {
   const risco = semanaEmRisco(status, agora);
   const hoje = indiceDoDia(agora);
 
-  let humor: Humor = 'neutro';
-  let fala = `Faltam ${pendentes} ${pendentes === 1 ? 'treino' : 'treinos'} para fechar a semana. Bora!`;
-  if (status.meta === 0) fala = 'Monte seu primeiro treino e eu cuido do resto.';
-  else if (status.completa) {
-    humor = 'orgulhoso';
-    fala = `Semana garantida! Sua ofensiva está em ${ofensiva.atual} ${ofensiva.atual === 1 ? 'semana' : 'semanas'}. 🔥`;
-  } else if (risco) {
-    humor = 'cobrando';
-    fala = diasRestantes(agora) === 0 ? `Último dia! Faltam ${pendentes}. Não deixa a ofensiva apagar!` : `Atenção: restam ${diasRestantes(agora)} dias e faltam ${pendentes} treinos. Hoje é dia!`;
-  } else if (status.concluidos > 0) {
-    humor = 'feliz';
-    fala = `Mandou bem! ${status.concluidos} de ${status.meta} feitos. Faltam ${pendentes}.`;
-  }
+  const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
+  const vars = {
+    nome: nome ?? '',
+    treinos: plural(pendentes, 'treino', 'treinos'),
+    dias: plural(diasRestantes(agora) + 1, 'dia', 'dias'),
+    semanas: plural(ofensiva.atual, 'semana', 'semanas'),
+  };
+  const nivel = status.meta ? status.concluidos / status.meta : 0;
+  let personagem: Personagem = 'shake';
+  let falaAtual;
+  if (status.meta === 0) falaAtual = falaDoMascote('shake', 'sem_treinos', vars, sorteio); else if (status.completa) falaAtual = falaDoMascote('shake', 'semana_concluida', vars, sorteio);
+  else if (risco) {
+    personagem = ofensiva.atual > 0 && sorteio < 0.5 ? 'tata' : 'shake';
+    falaAtual = personagem === 'tata' ? falaDoMascote('tata', 'ofensiva_em_risco', vars, sorteio) : falaDoMascote('shake', 'semana_em_risco', vars, sorteio);
+  } else if (status.concluidos > 0) falaAtual = falaDoMascote('shake', 'semana_andando', vars, sorteio);
+  else falaAtual = falaDoMascote('shake', 'semana_comecando', vars, sorteio);
+  const { humor, texto: fala } = falaAtual;
 
   const iniciar = async (treinoId: string) => {
     vibrar('media');
@@ -91,7 +97,7 @@ export default function Inicio() {
         </Pressable>
       </View>
 
-      <FalaDoMascote humor={humor} texto={fala} />
+      <FalaDoMascote personagem={personagem} humor={humor} texto={fala} nivel={personagem === 'shake' && !status.completa ? nivel : undefined} tamanho={84} />
 
       {/* Cartão branco da semana: equilíbrio entre preto, branco e amarelo */}
       <View style={{ backgroundColor: cores.inverso, borderRadius: raio.g, padding: espaco.l, gap: espaco.m, borderBottomWidth: 5, borderBottomColor: cores.inversoSombra }}>
@@ -178,7 +184,7 @@ export default function Inicio() {
                   {treino.descricao ? <Texto v="legenda" linhas={1}>{treino.descricao}</Texto> : null}
                   <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
                     <Pilula texto={r.texto} cor={r.cor} corTexto={r.corTexto} />
-                    <Pilula texto={`${treino.itens.length} exercícios`} />
+                    <Pilula texto={`${treino.itens.length} ${treino.itens.length === 1 ? "exercício" : "exercícios"}`} />
                   </View>
                 </View>
               </View>

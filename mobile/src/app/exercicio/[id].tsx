@@ -62,7 +62,7 @@ export default function DetalheDoExercicio() {
           </Cartao>
         ) : null}
 
-        <FalaDoMascote humor={subiu > 0 ? 'orgulhoso' : 'neutro'} texto={fala} tamanho={52} />
+        <FalaDoMascote personagem="shake" humor={subiu > 0 ? 'orgulhoso' : 'neutro'} texto={fala} tamanho={64} />
 
         {lista.length > 0 ? (
           <>

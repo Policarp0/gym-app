@@ -94,7 +94,7 @@ export default function Catalogo() {
             <Filtro key={q} texto={q} ativo={equipamento === q} aoTocar={() => setEquipamento(equipamento === q ? null : q)} />
           ))}
         </ScrollView>
-        <Texto v="legenda">{lista.length} exercícios</Texto>
+        <Texto v="legenda">{lista.length} {lista.length === 1 ? "exercício" : "exercícios"}</Texto>
       </View>
       <FlatList
         data={lista}
