@@ -25,6 +25,8 @@ export interface Exercicio {
   nome: string;
   equipamento: string;
   envolvimentos: Envolvimento[];
+  /** Passos curtos de execução (opcional). */
+  instrucoes?: string[];
 }
 
 export interface ItemDoTreino {

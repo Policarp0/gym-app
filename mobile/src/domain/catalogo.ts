@@ -1,3 +1,5 @@
+import { EXERCICIOS_CATALOGO } from '@/catalogo/exercicios';
+
 import type { Envolvimento, Exercicio, GrupoMuscular, Musculo } from './tipos';
 
 /**
@@ -98,7 +100,7 @@ const LINHAS: Linha[] = [
   ['russian-twist', 'Russian twist', 'Peso do corpo', ['obliquos'], ['abdomen']],
 ];
 
-export const EXERCICIOS: Exercicio[] = LINHAS.map(([id, nome, equipamento, primarios, secundarios]) => ({
+const PROVISORIO: Exercicio[] = LINHAS.map(([id, nome, equipamento, primarios, secundarios]) => ({
   id,
   nome,
   equipamento,
@@ -107,6 +109,14 @@ export const EXERCICIOS: Exercicio[] = LINHAS.map(([id, nome, equipamento, prima
     ...secundarios.map<Envolvimento>((musculoId) => ({ musculoId, papel: 'secundario' })),
   ],
 }));
+
+/** Catálogo completo, com o provisório preenchendo o que faltar (mesmo id = mesmo exercício). */
+export const EXERCICIOS: Exercicio[] = [
+  ...EXERCICIOS_CATALOGO,
+  ...PROVISORIO.filter((p) => !EXERCICIOS_CATALOGO.some((c) => c.id === p.id)),
+].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+export const EQUIPAMENTOS = [...new Set(EXERCICIOS.map((e) => e.equipamento))].sort();
 
 export const EXERCICIOS_POR_ID = new Map(EXERCICIOS.map((e) => [e.id, e]));
 export const MUSCULOS_POR_ID = new Map(MUSCULOS.map((m) => [m.id, m]));
