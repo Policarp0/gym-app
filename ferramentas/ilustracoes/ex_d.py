@@ -132,7 +132,7 @@ def pelvica(g,t,uni=False,barra=False):
 @ex('elevacao-pelvica',68,9)
 def _(g,t): b,h,e=pelvica(g,t,barra=True);return b.out(h,sym(pe(.17,.50,12))),e
 def ponte(g,t,uni=False):
-    a=L(-90,-122,t);R=ax(X,a);y=.112;S=V3(0,y,-.47);d=R@V3(0,g.S0[1]-g.H0[1],0);H=S-d;b=Bd(g,H,R,neck=L(0,30,t));e=Eq();f=pe(.13,.36,6);F=[f,mir(f)]
+    a=L(-90,-122,t);R=ax(X,a);y=.114 if g.esc==1 else .13;S=V3(0,y,-.47);d=R@V3(0,g.S0[1]-g.H0[1],0);H=S-d;b=Bd(g,H,R,neck=L(2,42,t));e=Eq();f=pe(.13,.36,6);F=[f,mir(f)]
     if uni: F=[f,b.leg(L(48,4,t),L(90,6,t),g=-1,foot=10)]
     return b.out(sym(plano([.33,.072,-.02],[.1,0,1],[0,-1,0],[1,.1,-.2])),F),e
 ex('ponte-gluteos',68,12)(lambda g,t:ponte(g,t));ex('ponte-unilateral',68,12)(lambda g,t:ponte(g,t,True))
@@ -231,7 +231,7 @@ def _(g,t):
 def _(g,t):
     # corpo de lado, apoio no antebraço esquerdo (+X vira para baixo)
     Lb=(g.ll[0]+g.ll[1])*.995;dy=L(-.09,.02,t);A0=V3(0,.10,0);R0=ax(Z,-90)  # Y->+X ; +X->-Y
-    S0=V3(1.30,.315,0);H=V3(.85,.235+dy,0);v=nz(S0-H);ang=np.degrees(np.arctan2(v[1],v[0]));R=ax(Z,-90+ang);b=Bd(g,H,R,side=0,neck=0);S=b.S(1);w=V3(S[0]-.0,.05,.26);f=dict(ankle=V3(.0,.07,.02),toe=[0,0,1],up=nz([1,.1,0])*1,knee=Z);f2=dict(ankle=V3(.0,.16,-.03),toe=[0,0,1],up=nz([1,.1,0]),knee=Z)
+    S0=V3(1.30,.345+g.S0[0],0);H=V3(.85,.375+dy*1.1,0);v=nz(S0-H);ang=np.degrees(np.arctan2(v[1],v[0]));R=ax(Z,-90+ang);b=Bd(g,H,R,side=0,neck=0);S=b.S(1);w=V3(S[0]-.0,.05,.26);f=dict(ankle=V3(.055,.07,.02),toe=[0,0,1],up=nz([1,.1,0])*1,knee=Z);f2=dict(ankle=V3(.045,.16,-.03),toe=[0,0,1],up=nz([1,.1,0]),knee=Z)
     h1=dict(wrist=V3(S[0],.05,S[2]+.265),dir=[0,0,1],palm=[-.2,-1,0],elbow=[0,-1,-.2],curl=.1);h2=dict(wrist=b.r(-.215,1.0,.05),dir=b.rd(.55,-.35,.75),palm=b.rd(.8,-.1,-.6),elbow=b.rd(-1,0,-.7),curl=.2);return b.out([h1,h2],[f,f2]),Eq()
 @ex('abdominal-polia',62,10)
 def _(g,t):

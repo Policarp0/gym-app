@@ -98,7 +98,7 @@ def _(g,t):
 # ---- paralelas / barra fixa
 @ex('paralelas',52,10)
 def _(g,t):
-    e=Eq();y=1.12;S=L(y+.575,y+.24,t);b=Bd(g,(0,S-.40,L(-.0,-.12,t)),ax(X,L(6,26,t)),neck=-8);
+    e=Eq();y=1.12;S=L(y+.575,y+.24,t);S+=g.la[0]+g.la[1]-.521;b=Bd(g,(0,S-(g.S0[1]-g.H0[1])*L(1,.92,t),L(-.0,-.12,t)),ax(X,L(6,26,t)),neck=-8);
     for s in(-1,1): e.cyl([s*.30,y,-.42],[s*.30,y,.42],.02,'aco');[e.cyl([s*.30,.03,z],[s*.30,y,z],.024,'quadro') for z in(-.40,.40)];e.box([s*.30,.025,0],(.07,.05,1.0),m='quadro',r=.01)
     return b.out(sym(G([.30,y+.0,.02],Z,b.cd(.35,.2,-1),dir=[0,-1,.12])),sym(b.leg(4,72,foot=40))),e
 def fixa(g,t,gw,th,el,ax_=None,ass=False,az=0):
@@ -185,7 +185,7 @@ def _(g,t):
 @ex('remada-unilateral-polia',118,10)
 def _(g,t):
     e=Eq();b=Bd(g,(0,.80,-.08),ax(X,14),twist=L(14,-14,t),neck=-8,nturn=L(-10,10,t));S=b.S();c=L(S+V3(-.06,-.12,.545),b.c(.25,1.12,.12),t);e.torre([.12,0,1.15],1.9,-Z);p=V3(.12,.92,1.04);e.polia(p,c+[0,0,.05]);e.cyl(c-Y*.06,c+Y*.06,.015,'borracha')
-    return b.out([G(c,Y,(.25,-.4,-1)),plano(b.r(-.17,.84,.17),b.rd(.15,-1,.3),[.2,-.2,-1],[-.6,.3,-.6])],[pe(.12,-.34,10),mir(pe(.12,.26,8))]),e
+    return b.out([G(c,Y,(.25,-.4,-1)),plano(b.r(-.20,.97,.15),b.rd(.15,-1,.3),[.2,-.2,-1],[-.6,.3,-.6])],[pe(.12,-.34,10),mir(pe(.12,.26,8))]),e
 @ex('encolhimento',150,10)
 def _(g,t):
     b,ft=pe_firme(g);e=Eq();b.p['shrug']=L(-2,20,t);S=b.S();c=V3(.285,S[1]-.605+.075*t,.02);q=G(c,Z,(.3,0,-1));two(e,q);return b.out(sym(q),ft),e

@@ -2,7 +2,7 @@ import sys,os,importlib,numpy as np,scene,time
 from rig import *;from kit import Eq
 from PIL import Image
 import meta
-r=Rig()
+SEXO=os.environ.get('SEXO','masculino');r=Rig(SEXO)
 CORPO,PRI,SEC,MUS='#a1a1aa','#FFD400','#FF9F0A',os.environ.get('MUS','#7c7d87')
 MUSC=set('peito costas trapezio ombros biceps triceps antebracos abdomen obliquos lombar gluteos quadriceps posteriores adutores panturrilhas'.split())
 FIX={'cabelo':'#2e2e33','short':'#222225','rosto':CORPO,'brilho':CORPO}

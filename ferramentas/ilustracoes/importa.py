@@ -1,6 +1,6 @@
 """Lê o avatar do projeto (glb) e grava vértices, faces, pesos e ossos em .npz (Y para cima, frente +Z)."""
 import bpy,sys,numpy as np
-for sx in('masculino','feminino'):
+for sx in(sys.argv[1:] or('masculino','feminino')):
     bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=f'/mnt/project-files/avatar3d/avatar-{sx}.glb')
     arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0];bn=[b.name for b in arm.data.bones]
     V=[];F=[];W=[];P=[];names=[];C=np.array([[1,0,0],[0,0,1],[0,-1,0]],float)

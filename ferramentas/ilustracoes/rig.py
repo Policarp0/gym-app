@@ -25,7 +25,14 @@ class Rig:
     def __init__(s,sex='masculino'):
         from scipy.spatial import cKDTree
         d=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),f'dados/{sex}.npz'));lo=np.array([0,d['V'][:,1].min(),0])
-        s.V=d['V']-lo;s.F=d['F'];s.W=d['W'];s.piece=d['P'];s.names=list(d['names']);bn=list(d['bn']);hd=d['head']-lo
+        esc=1.
+        if sex=='feminino':   # mesma altura de quadril do modelo masculino, para servir nos mesmos aparelhos
+            m=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'dados/masculino.npz'));q=lambda z:z['head'][list(z['bn']).index('upperleg01.L')][1]-z['V'][:,1].min();esc=q(m)/q(d)
+        s.esc=esc;s.V=(d['V']-lo)*esc;s.F=d['F'];s.W=d['W'];s.piece=d['P'];s.names=list(d['names']);bn=list(d['bn']);hd=(d['head']-lo)*esc
+        if sex=='feminino':   # braços 9% mais longos: alcançam as mesmas barras e pegadas
+            for x in 'LR':
+                br=[i for i,n in enumerate(bn) if n.endswith('.'+x) and any(k in n for k in('upperarm','lowerarm','wrist','metacarpal','finger'))];o=hd[bn.index('upperarm01.'+x)].copy()
+                s.V=s.V+.09*s.W[:,br].sum(1)[:,None]*(s.V-o);hd[br]=o+1.09*(hd[br]-o)
         s.B={n:dict(parent=p or None,head=h) for n,p,h in zip(bn,d['par'],hd)};s.order=bn
         a,b_,c,e=[s.V[s.F[:,i]] for i in range(4)];fn=np.cross(c-a,e-b_);N=np.zeros_like(s.V)
         for i in range(4): np.add.at(N,s.F[:,i],fn)
@@ -49,6 +56,10 @@ class Rig:
         s.my=lambda y:np.interp(y,[0,.957,1.421,1.78],[0,s.H0[1],s.S0[1],s.V[:,1].max()]);s.mx=s.S0[0]/.209;s.mz=s.S0[2]-.018
         s.warn=[]
     def rp(s,x,y,z): return np.array([x*s.mx,s.my(y),z+s.mz])
+    def chao(s,ank,toe,up):
+        """sobe o tornozelo o necessário para a sola não atravessar o chão"""
+        toe=nz(toe);up=np.asarray(up,float);up=nz(up-up@toe*toe);h=s.A0[1]-.004;y=min((toe*z-up*q)[1] for z,q in((-.055,h),(.15,h),(.205,h-.02)))
+        ank=np.array(ank,float);ank[1]=max(ank[1],-y);return ank
     def ik(s,a,t,l,pole,name):
         d=t-a;D=np.linalg.norm(d);mx=(l[0]+l[1])*.9995
         if D>mx: 
@@ -130,7 +141,7 @@ class Rig:
             k=p['feet'][si];Ht=m(app('root',m(s.H0)));toe=nz(m(k.get('toe',[.18,0,1])));upv=nz(m(k.get('up',[0,1,0])))
             upv=nz(upv-upv@toe*toe);Rk=np.stack([toe,upv,np.cross(toe,upv)],1)@np.stack([Z,Y,np.cross(Z,Y)],1).T
             if 'ball' in k: An=m(k['ball'])-Rk@np.array([0,-.060,.12])
-            else: An=m(k['ankle'])
+            else: An=s.chao(m(k['ankle']),toe,upv)
             kp=m(k.get('knee',k.get('toe',[.18,0,1])))
             K,An,pp=s.ik(Ht,An,s.ll,kp,'pe'+sfx)
             u=nz(K-Ht);f=nz(An-K);u0=nz(s.K0-s.H0);f0=nz(s.A0-s.K0)

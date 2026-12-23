@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import { IMAGENS_EXERCICIOS } from '@/catalogo/imagens';
+import { useConsulta } from '@/data/contexto';
 import { EXERCICIOS_POR_ID, MUSCULOS_POR_ID } from '@/domain/catalogo';
 
 import { Icone, Texto, type NomeDoIcone } from './componentes';
@@ -19,9 +20,17 @@ const iconePorEquipamento: Record<string, NomeDoIcone> = {
   Anilha: 'circle-double',
 };
 
-/** Ilustração do exercício (catálogo ilustrado); sem imagem, mostra o ícone do equipamento. */
+/** Abaixo deste tamanho a ilustração fica parada, para não animar listas inteiras. */
+const TAMANHO_MINIMO_ANIMADO = 80;
+
+/**
+ * Ilustração animada do exercício, com o boneco do sexo informado no cadastro.
+ * Sem imagem, mostra o ícone do equipamento.
+ */
 export function ImagemDoExercicio({ id, tamanho = 64 }: { id: string; tamanho?: number }) {
-  const imagem = IMAGENS_EXERCICIOS[id];
+  const { dados: sexo } = useConsulta(async (r) => (await r.config('sexo')) ?? 'masculino');
+  const imagens = IMAGENS_EXERCICIOS[id];
+  const imagem = sexo === 'feminino' ? (imagens?.feminino ?? imagens?.masculino) : imagens?.masculino;
   const ex = EXERCICIOS_POR_ID.get(id);
   return (
     <View
@@ -35,7 +44,15 @@ export function ImagemDoExercicio({ id, tamanho = 64 }: { id: string; tamanho?: 
         overflow: 'hidden',
       }}>
       {imagem ? (
-        <Image source={imagem} style={{ width: tamanho, height: tamanho }} contentFit="contain" />
+        sexo ? (
+          <Image
+            source={imagem}
+            style={{ width: tamanho, height: tamanho }}
+            contentFit="contain"
+            autoplay={tamanho >= TAMANHO_MINIMO_ANIMADO}
+            accessibilityLabel={`Demonstração: ${ex?.nome ?? 'exercício'}`}
+          />
+        ) : null
       ) : (
         <Icone nome={iconePorEquipamento[ex?.equipamento ?? ''] ?? 'dumbbell'} tamanho={tamanho * 0.5} cor={cores.textoSecundario} />
       )}

@@ -99,7 +99,7 @@ class Bd:
         """perna livre por ângulos (graus); foot>0 = ponta do pé esticada; rot = joelho para fora"""
         A=ax(Z,g*abd)@ax(X,-hip)@ax(Y,g*rot);u=A@V3(0,-1,0);B=A@ax(X,knee);f=B@V3(0,-1,0);C=B@ax(X,foot)
         H=s.Tr[0]@V3(g*s.g.H0[0],s.g.H0[1],s.g.H0[2])+s.Tr[1];K=H+s.rd(*u)*s.g.ll[0]
-        return dict(ankle=K+s.rd(*f)*s.g.ll[1],toe=s.rd(*(C@Z)),up=s.rd(*(C@Y)),knee=s.rd(*(A@Z)))
+        tw,uw=s.rd(*(C@Z)),s.rd(*(C@Y));return dict(ankle=s.g.chao(K+s.rd(*f)*s.g.ll[1],tw,uw),toe=tw,up=uw,knee=s.rd(*(A@Z)))
     def arm(s,up,flex,side=None,g=1,plane=None):
         """up: direção do braço (mundo); flex: cotovelo; plane: direção para onde o antebraço dobra. Devolve punho-alvo da pegada e polo."""
         u=nz(up);p=nz(plane if plane is not None else s.cd(0,0,1));p=nz(p-p@u*u);a=np.radians(flex)

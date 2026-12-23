@@ -38,7 +38,7 @@ export default function DetalheDoExercicio() {
       <Cabecalho titulo={exercicio.nome} />
       <Tela bordas={['bottom']}>
         <View style={{ alignItems: 'center' }}>
-          <ImagemDoExercicio id={id} tamanho={200} />
+          <ImagemDoExercicio id={id} tamanho={280} />
         </View>
         <View style={{ flexDirection: 'row' }}>
           <Pilula texto={exercicio.equipamento} icone="tools" />
