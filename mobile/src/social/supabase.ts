@@ -7,11 +7,11 @@ import { AppState, Platform } from 'react-native';
 /**
  * Cliente do Supabase (contas e parte social). Configure em mobile/.env:
  *   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
- *   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+ *   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
  * Sem essas variáveis o app funciona normalmente, só sem login e amigos.
  */
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const chave = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const chave = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 export const socialConfigurado = url.length > 0 && chave.length > 0;
 
