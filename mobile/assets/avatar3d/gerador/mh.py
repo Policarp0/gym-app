@@ -1,6 +1,6 @@
 import gzip,json,struct,numpy as np
 import os
-A=os.environ.get('ARA3D','ara3d-data/package/assets')+'/'  # npm pack ara3d-data (CC0)
+A='ara3d-data/package/assets/'  # npm pack ara3d-data (CC0)
 def pack(f):
     b=gzip.decompress(open(A+f,'rb').read()); n=struct.unpack('<I',b[4:8])[0]
     h=json.loads(b[8:8+n]); o=8+n
@@ -29,3 +29,15 @@ def corpo(sexo,musc=.7,extra={}):
             w[f'breast/female-young-{m}-averageweight-mincup-maxfirmness']=a*.5
     w.update(extra); return morph(w)
 F=B['faceVerts'].reshape(-1,4).astype(int)
+def proxy(nome,P):
+    """Malha auxiliar (cabelo, olhos, sobrancelha...) ajustada ao corpo P: posições, faces, UVs."""
+    m,a=pack('proxies/'+nome+'.pack'); r=a['refs'].reshape(-1,3).astype(int); w=a['weights'].reshape(-1,3); o=a['offsets'].reshape(-1,3).astype(float).copy()
+    for e,s in enumerate(m['scale']):
+        if s: o[:,e]*=abs(P[int(s[0]),e]-P[int(s[1]),e])/s[2]
+    V=(P[r]*w[:,:,None]).sum(1)+o; fs=a['faceSizes']; T=[];TU=[];i=0; fv=a['faceVerts'].astype(int); fu=a['faceUVs'].astype(int)
+    passo=4 if len(fv)==4*len(fs) else None
+    for n in fs:
+        k=passo or n
+        for j in range(1,n-1): T.append((fv[i],fv[i+j],fv[i+j+1])); TU.append((fu[i],fu[i+j],fu[i+j+1]))
+        i+=k
+    return V,np.array(T),np.array(TU),a['uvs'].reshape(-1,2),m,r,w

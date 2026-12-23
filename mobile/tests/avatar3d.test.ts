@@ -1,16 +1,16 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 
 import { EXERCICIOS_POR_ID, MUSCULOS } from '@/domain/catalogo';
 import type { Sessao } from '@/domain/tipos';
 
-import { criarCamera, diferencaDeAngulo, pecaNoPonto } from './camera';
-import { contornoDaPeca, lerModelo } from './malha';
-import feminino from './modelos/feminino';
-import masculino from './modelos/masculino';
-import { IDS_DE_MUSCULO } from './musculos';
-import { intensidadesDaSemana, progressoDoMusculo } from './progressoDoMusculo';
+import { criarCamera, diferencaDeAngulo, pecaNoPonto } from '@/avatar3d/camera';
+import { lerModelo } from '@/avatar3d/malha';
+import feminino from '@/avatar3d/modelos/feminino';
+import masculino from '@/avatar3d/modelos/masculino';
+import { IDS_DE_MUSCULO } from '@/avatar3d/musculos';
+import { intensidadesDaSemana, progressoDoMusculo } from '@/avatar3d/progressoDoMusculo';
 
 const AGORA = new Date(2026, 11, 23, 18).getTime(); // quarta-feira
 const dia = (d: number) => new Date(2026, 11, d, 10).getTime();
@@ -38,14 +38,15 @@ test('os ids do avatar são os do catálogo e existem nos dois modelos', () => {
   }
 });
 
-test('modelos íntegros: índices dentro da peça, normais unitárias e contorno sem NaN', () => {
+test('modelos íntegros: índices dentro da peça, normais unitárias e margem zero só na borda', () => {
   for (const m of [masculino, feminino]) {
     for (const p of lerModelo(m).pecas) {
       assert.ok(p.indices.length > 0 && p.indices.every((i) => i < p.posicoes.length / 3), p.nome);
       for (let i = 0; i < p.normais.length; i += 3) assert.ok(Math.abs(Math.hypot(p.normais[i], p.normais[i + 1], p.normais[i + 2]) - 1) < 0.03, p.nome);
+      assert.equal(p.uvs.length / 2, p.posicoes.length / 3, p.nome);
+      assert.equal(p.margens.length, p.posicoes.length / 3, p.nome);
       if (!(IDS_DE_MUSCULO as readonly string[]).includes(p.nome)) continue;
-      const c = contornoDaPeca(p, 0.1);
-      assert.ok(c.indices.length > 0 && c.posicoes.every(Number.isFinite), p.nome);
+      assert.ok(p.margens.some((x) => x === 0) && p.margens.some((x) => x > 0.09), p.nome); // de onde saem o contorno e o amarelo
     }
   }
 });
@@ -55,11 +56,13 @@ test('cada músculo pode ser tocado de algum ângulo, nos dois corpos', () => {
     const modelo = lerModelo(m);
     const meio = (modelo.minimo[1] + modelo.maximo[1]) / 2;
     const achados = new Set<string | null>();
-    for (const giro of [0, Math.PI / 2, Math.PI, 0.6, 2.5]) {
+    const faltam = () => IDS_DE_MUSCULO.filter((id) => !achados.has(id));
+    for (const giro of [0, Math.PI, Math.PI / 2, 0.6, 2.5]) {
+      if (!faltam().length) break;
       const camera = criarCamera({ giro, inclinacao: 0.06, zoom: 1, altura: meio }, modelo, 0.8);
-      for (let x = -0.95; x < 1; x += 0.05) for (let y = -0.95; y < 1; y += 0.04) achados.add(pecaNoPonto(modelo, camera, x, y));
+      for (let x = -0.95; x < 1; x += 0.08) for (let y = -0.95; y < 1; y += 0.07) achados.add(pecaNoPonto(modelo, camera, x, y));
     }
-    for (const id of IDS_DE_MUSCULO) assert.ok(achados.has(id), id);
+    assert.deepEqual(faltam(), []);
   }
 });
 

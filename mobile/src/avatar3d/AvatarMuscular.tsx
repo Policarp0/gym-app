@@ -5,9 +5,10 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 
 import { criarCamera, diferencaDeAngulo, pecaNoPonto, type Vista } from './camera';
 import { Cena } from './cena';
-import { corDaIntensidade, PALETA, rgb, type Modo, type PaletaDoAvatar, type Rgb } from './cores';
+import { forcaDaCor, PALETA, rgb, type Modo, type PaletaDoAvatar } from './cores';
 import { lerModelo, type Modelo } from './malha';
-import { ehMusculo, type MusculoId } from './musculos';
+import { ehMusculo, IDS_DE_MUSCULO, type MusculoId } from './musculos';
+import { carregarTexturas } from './texturas';
 
 export type Sexo = 'masculino' | 'feminino';
 
@@ -65,16 +66,28 @@ export function AvatarMuscular({
   const meio = (modelo.minimo[1] + modelo.maximo[1]) / 2;
   const alvo = useRef<Vista>({ giro: GIRO_INICIAL, inclinacao: 0.06, zoom: 1, altura: meio });
   const atual = useRef<Vista>({ giro: GIRO_INICIAL - 0.9, inclinacao: 0.06, zoom: 1, altura: meio });
-  const coresAlvo = useRef(new Map<string, Rgb>());
-  const coresAtuais = useRef(new Map<string, Rgb>());
+  const forcasAlvo = useRef(new Map<string, number>());
+  const forcasAtuais = useRef(new Map<string, number>());
   const gl = useRef<ExpoWebGLRenderingContext | null>(null);
   const cena = useRef<Cena | null>(null);
   const quadro = useRef<number | null>(null);
   const ultimo = useRef(0);
   const semAnimacao = useRef(false);
   const tamanho = useRef({ largura: 1, altura: 1 });
-  const visual = useRef({ fundo: rgb(FUNDO[modo]), contorno: rgb(paleta.contorno), modelo });
-  visual.current = { fundo: rgb(corDeFundo ?? FUNDO[modo]), contorno: rgb(paleta.contorno), modelo };
+  const cenario = {
+    modelo,
+    sexo,
+    cores: {
+      fundo: rgb(corDeFundo ?? FUNDO[modo]),
+      corpo: rgb(paleta.corpo),
+      roupa: rgb(paleta.roupa),
+      cabelo: rgb(paleta.cabelo),
+      meta: rgb(paleta.meta),
+      contorno: rgb(paleta.contorno),
+    },
+  };
+  const visual = useRef(cenario);
+  visual.current = cenario;
 
   const selecionadoAtual = useRef<string | null>(null);
   selecionadoAtual.current = ehMusculo(selecionado) ? selecionado : null;
@@ -100,48 +113,51 @@ export function AvatarMuscular({
           mexendo = true;
         } else v[campo] = alvo.current[campo];
       }
-      for (const [nome, para] of coresAlvo.current) {
-        const de = coresAtuais.current.get(nome);
-        if (!de) {
-          coresAtuais.current.set(nome, [...para]);
-          continue;
-        }
-        for (let e = 0; e < 3; e++) {
-          const falta = para[e] - de[e];
-          if (Math.abs(falta) > 0.003) {
-            de[e] += falta * k;
-            mexendo = true;
-          } else de[e] = para[e];
-        }
+      for (const [nome, para] of forcasAlvo.current) {
+        const de = forcasAtuais.current.get(nome) ?? 0;
+        const falta = para - de;
+        if (Math.abs(falta) > 0.004) mexendo = true;
+        forcasAtuais.current.set(nome, Math.abs(falta) > 0.004 ? de + falta * k : para);
       }
-      const { fundo, contorno, modelo: m } = visual.current;
+      const { modelo: m, cores: tons } = visual.current;
       const proporcao = contexto.drawingBufferWidth / Math.max(1, contexto.drawingBufferHeight);
-      c.desenhar(criarCamera(v, m, proporcao), coresAtuais.current, fundo, contorno);
+      c.desenhar(criarCamera(v, m, proporcao), forcasAtuais.current, tons);
       if (mexendo) quadro.current = requestAnimationFrame(passo);
     };
     quadro.current = requestAnimationFrame(passo);
   }, []);
 
-  const montarCena = useCallback(() => {
-    if (!gl.current) return;
+  /** As texturas chegam depois; se o modelo mudar no meio, só a última montagem vale. */
+  const montagem = useRef(0);
+  const montarCena = useCallback(async () => {
+    const contexto = gl.current;
+    if (!contexto) return;
+    const vez = ++montagem.current;
+    const { sexo: qual, modelo: m } = visual.current;
     try {
+      const texturas = await carregarTexturas(contexto, qual);
+      if (vez !== montagem.current || gl.current !== contexto) {
+        for (const t of Object.values(texturas)) contexto.deleteTexture(t);
+        return;
+      }
       cena.current?.destruir();
-      cena.current = new Cena(gl.current, visual.current.modelo);
+      cena.current = new Cena(contexto, m, texturas);
+      cena.current.selecionar(selecionadoAtual.current);
+      pedirQuadro();
     } catch (e) {
+      if (vez !== montagem.current) return;
       console.warn('Avatar 3D não pôde ser desenhado neste aparelho.', e);
       cena.current = null;
       setErro(true);
     }
-  }, []);
+  }, [pedirQuadro]);
 
   const aoCriarContexto = useCallback(
     (contexto: ExpoWebGLRenderingContext) => {
       gl.current = contexto;
-      montarCena();
-      cena.current?.selecionar(selecionadoAtual.current);
-      pedirQuadro();
+      void montarCena();
     },
-    [montarCena, pedirQuadro],
+    [montarCena],
   );
 
   useEffect(() => {
@@ -157,24 +173,13 @@ export function AvatarMuscular({
 
   useEffect(() => {
     if (!gl.current) return;
-    montarCena();
-    cena.current?.selecionar(selecionadoAtual.current);
-    pedirQuadro();
-  }, [modelo, montarCena, pedirQuadro]);
+    void montarCena();
+  }, [modelo, montarCena]);
 
   useEffect(() => {
-    const m = coresAlvo.current;
-    m.clear();
-    for (const { nome } of modelo.pecas) if (ehMusculo(nome)) m.set(nome, corDaIntensidade(intensidades?.[nome] ?? 0, paleta));
-    m.set('base', rgb(paleta.corpo));
-    m.set('cabeca', rgb(paleta.corpo));
-    m.set('short', rgb(paleta.short));
-    m.set('cabelo', rgb(paleta.cabelo));
-    m.set('elastico', rgb(paleta.meta));
-    m.set('rosto', rgb(paleta.rosto));
-    m.set('brilho', [1, 1, 1]);
+    for (const id of IDS_DE_MUSCULO) forcasAlvo.current.set(id, forcaDaCor(intensidades?.[id]));
     pedirQuadro();
-  }, [intensidades, paleta, modelo, corDeFundo, pedirQuadro]);
+  }, [intensidades, paleta, corDeFundo, pedirQuadro]);
 
   const girarPara = useCallback(
     (giro: number) => {

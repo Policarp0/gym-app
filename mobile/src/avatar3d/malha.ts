@@ -12,6 +12,10 @@ export interface ModeloCompacto {
   normais: string;
   /** Uint16 little-endian; relativos ao primeiro vértice da peça. */
   indices: string;
+  /** Uint16, 2 por vértice (0 a 65535); origem no canto superior esquerdo da imagem. */
+  uvs: string;
+  /** Uint8 por vértice: distância até a borda do músculo (255 = 0,25 dm ou mais). */
+  margens: string;
 }
 
 export interface Peca {
@@ -19,6 +23,8 @@ export interface Peca {
   posicoes: Float32Array;
   normais: Float32Array;
   indices: Uint16Array;
+  uvs: Float32Array;
+  margens: Float32Array;
   /** Esfera que envolve a peça, para descartar rápido no toque. */
   centro: [number, number, number];
   raio: number;
@@ -57,6 +63,8 @@ export function lerModelo(m: ModeloCompacto): Modelo {
   const p = new Int16Array(decodificarBase64(m.posicoes).buffer);
   const n = new Int8Array(decodificarBase64(m.normais).buffer);
   const idx = new Uint16Array(decodificarBase64(m.indices).buffer);
+  const uv = new Uint16Array(decodificarBase64(m.uvs).buffer);
+  const mg = decodificarBase64(m.margens);
   const minimo: Peca['centro'] = [Infinity, Infinity, Infinity];
   const maximo: Peca['centro'] = [-Infinity, -Infinity, -Infinity];
 
@@ -86,73 +94,9 @@ export function lerModelo(m: ModeloCompacto): Modelo {
     }
     const centro: Peca['centro'] = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
     const raio = Math.hypot(max[0] - centro[0], max[1] - centro[1], max[2] - centro[2]);
-    return { nome, posicoes, normais, indices: idx.slice(i0, i0 + ni), centro, raio, direcao: Math.atan2(sx, sz) };
+    const uvs = Float32Array.from(uv.subarray(v0 * 2, (v0 + nv) * 2), (x) => x / 65535);
+    const margens = Float32Array.from(mg.subarray(v0, v0 + nv), (x) => (x / 255) * 0.25);
+    return { nome, posicoes, normais, uvs, margens, indices: idx.slice(i0, i0 + ni), centro, raio, direcao: Math.atan2(sx, sz) };
   });
   return { pecas, minimo, maximo };
-}
-
-/** Fita fina em volta da borda aberta da peça: é o contorno do músculo selecionado. */
-export function contornoDaPeca(peca: Peca, largura: number) {
-  const { posicoes: p, normais: n, indices } = peca;
-  const arestas = new Map<number, [number, number]>();
-  for (let i = 0; i < indices.length; i += 3) {
-    for (let k = 0; k < 3; k++) {
-      const a = indices[i + k];
-      const b = indices[i + ((k + 1) % 3)];
-      const inversa = b * 65536 + a;
-      if (arestas.has(inversa)) arestas.delete(inversa);
-      else arestas.set(a * 65536 + b, [a, b]);
-    }
-  }
-  const fora = new Map<number, [number, number, number]>();
-  for (const [a, b] of arestas.values()) {
-    const e = [p[b * 3] - p[a * 3], p[b * 3 + 1] - p[a * 3 + 1], p[b * 3 + 2] - p[a * 3 + 2]];
-    for (const v of [a, b]) {
-      const [nx, ny, nz] = [n[v * 3], n[v * 3 + 1], n[v * 3 + 2]];
-      const d = fora.get(v) ?? [0, 0, 0];
-      d[0] += e[1] * nz - e[2] * ny;
-      d[1] += e[2] * nx - e[0] * nz;
-      d[2] += e[0] * ny - e[1] * nx;
-      fora.set(v, d);
-    }
-  }
-  // Suaviza o recorte ao longo da borda, para o contorno não tremer.
-  const vizinhos = new Map<number, number[]>();
-  for (const [a, b] of arestas.values()) {
-    vizinhos.set(a, [...(vizinhos.get(a) ?? []), b]);
-    vizinhos.set(b, [...(vizinhos.get(b) ?? []), a]);
-  }
-  let borda = new Map([...fora.keys()].map((v) => [v, [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]]]));
-  let direcoes = new Map([...fora].map(([v, d]) => [v, d as number[]]));
-  const media = (m: Map<number, number[]>) =>
-    new Map([...m].map(([v, x]) => {
-      const viz = vizinhos.get(v)!;
-      return [v, x.map((c, e) => c * 0.4 + (0.6 * viz.reduce((s, w) => s + m.get(w)![e], 0)) / viz.length)];
-    }));
-  for (let i = 0; i < 4; i++) {
-    borda = media(borda);
-    direcoes = media(direcoes);
-  }
-
-  const novo = new Map<number, number>();
-  const posicoes: number[] = [];
-  const normais: number[] = [];
-  for (const [v, d] of direcoes) {
-    const o = borda.get(v)!;
-    novo.set(v, posicoes.length / 3);
-    const t = Math.hypot(d[0], d[1], d[2]) || 1;
-    for (const [desloca, sobe] of [[-largura * 0.55, largura * 0.8], [largura * 0.65, largura * 0.45]]) {
-      for (let e = 0; e < 3; e++) {
-        posicoes.push(o[e] + (d[e] / t) * desloca + n[v * 3 + e] * sobe);
-        normais.push(n[v * 3 + e]);
-      }
-    }
-  }
-  const faces: number[] = [];
-  for (const [a, b] of arestas.values()) {
-    const i = novo.get(a)!;
-    const j = novo.get(b)!;
-    faces.push(i, i + 1, j, j, i + 1, j + 1);
-  }
-  return { posicoes: new Float32Array(posicoes), normais: new Float32Array(normais), indices: new Uint16Array(faces) };
 }
