@@ -8,10 +8,15 @@ import { AppState, Platform } from 'react-native';
  * Cliente do Supabase (contas e parte social). Configure em mobile/.env:
  *   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
  *   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
- * Sem essas variáveis o app funciona normalmente, só sem login e amigos.
+ * Sem essas variáveis, usa o projeto padrão abaixo.
  */
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const chave = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+// Projeto do Gym App no Supabase. A publishable key é pública por natureza (vai dentro do app);
+// quem protege os dados são as regras de acesso (RLS) de supabase/schema.sql.
+const PADRAO_URL = 'https://qtojgaqxeuixpbkycmgm.supabase.co';
+const PADRAO_CHAVE = 'sb_publishable_Hw8cAgy3q_qWHvun1ChqVw_v_DuT2KJ';
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || PADRAO_URL;
+const chave = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || PADRAO_CHAVE;
 
 export const socialConfigurado = url.length > 0 && chave.length > 0;
 
