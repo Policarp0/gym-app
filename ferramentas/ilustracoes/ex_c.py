@@ -11,7 +11,7 @@ def desenv(g,t,tipo):
     elif tipo=='halter': q=G(c,nz([-1,0,.15]),el);two(e,q);H=sym(q)
     elif tipo=='kb': q=G(c,nz([-1,0,.3]),el);H=sym(q);[e.kb(q['grip']*[s,1,1],q['thumb']*[s,1,1],nz([s*.35,-.55,-.55])) for s in(-1,1)]
     elif tipo=='arnold':
-        lo=V3(.12,S[1]+.02,S[2]+.27);k=min(1,t*1.5);c=L(lo,hi,t)+V3(.16,0,0)*np.sin(np.pi*t);th=nz(L([1,0,.1],[-1,0,.15],k)+V3(0,0,1.0)*np.sin(np.pi*k)*.9);q=G(c,th,L([.15,-1,.35],[1,-.3,.1],t));two(e,q);H=sym(q)
+        lo=V3(.145,S[1]+.02,S[2]+.27);k=min(1,t*1.5);c=L(lo,hi,t)+V3(.16,0,0)*np.sin(np.pi*t);th=nz(L([1,0,.1],[-1,0,.15],k)+V3(0,0,1.0)*np.sin(np.pi*k)*.9);q=G(c,th,L([.15,-1,.35],[1,-.3,.1],t));two(e,q);H=sym(q)
     elif tipo=='maquina':
         q=G(c,-X,el);H=sym(q)
         for s in(-1,1): p=c*[s,1,1];e.cyl(p-X*s*.07,p+X*s*.09,.016,'borracha');e.tube([p+X*s*.09,V3(s*.44,c[1]-.02,-.10),V3(s*.40,1.15,-.52)],.022,'quadro')

@@ -260,5 +260,5 @@ def _(g,t):
     e=Eq();b=Bd(g,(0,ST,0),side=L(-26,16,t)*-1);S=b.S(-1);c=S+V3(-.05,-.60,.01);c=b.S(-1)+nz(V3(-.05,-1,.02)+b.cd(-.08,-.6,0))*.60;e.halter(c,Z,1.1);return b.out([orelha(b,1),G(c,Z,(-.4,0,-1))],sym(pe(.13,0,12))),e
 # ===== câmera por exercício, para o agonista aparecer
 CAMERA={'abdominal-declinado':(96,26),'triceps-polia':(118,10),'triceps-corda':(118,10),'triceps-banco':(118,14),'mergulho-maquina':(98,14),'abducao':(108,16),'abducao-elastico':(158,10),'swing-kettlebell':(118,10),
- 'flexao':(38,3),'flexao-joelhos':(38,3),'flexao-inclinada':(38,0),'flexao-declinada':(38,3),'flexao-diamante':(98,16),'prancha':(48,3),'escalador':(58,4),'superman':(112,32),'perdigueiro':(115,30),'hiperextensao':(125,24),
+ 'flexao':(38,3),'flexao-joelhos':(38,3),'flexao-inclinada':(38,0),'flexao-declinada':(38,3),'flexao-diamante':(98,16),'prancha':(62,-20),'escalador':(62,-20),'superman':(112,32),'perdigueiro':(115,30),'hiperextensao':(125,24),
  'pallof-press':(62,12),'rosca-maquina':(82,14),'hidrante':(150,24)}

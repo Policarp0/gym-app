@@ -1,7 +1,7 @@
 """Renderiza os quadros de cada exercício: SEXO=... anima.py <pasta> <n quadros> <parte> <total> [ids]"""
 import sys,os,render as R,scene,meta,numpy as np
 from PIL import Image
-out,n,a,k=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]);ids=(sys.argv[5].split() if len(sys.argv)>5 else list(meta.M))
+out,n,a,k=sys.argv[1],int(sys.argv[2]),sys.argv[3],int(sys.argv[4]);ids=(sys.argv[5].split() if len(sys.argv)>5 else list(meta.M))
 R.init(512,int(os.environ.get('SPP',12)));out=f'{out}/{R.SEXO}';os.makedirs(out,exist_ok=True)
 for i in ids:
     try: os.close(os.open(f'{out}/{i}.lock',os.O_CREAT|os.O_EXCL))   # cada processo pega o próximo livre

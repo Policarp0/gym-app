@@ -34,7 +34,7 @@ def prepara(i):
         v,e,w=quadro(i,t,c);pts+=[v]+e.fit;wr+=w
         dn=v[:,1].min()
         if dn<-.012: wr.append(f'chão {dn:.3f} t{t}')
-    b=base(pts);pts=np.concatenate(pts+([b] if b is not None else []));o=EX[i][1];scene.camera(pts,o['az'],o['el'],1.03);return c,wr
+    o=EX[i][1];b=base(pts) if o['el']>-5 else None;pts=np.concatenate(pts+([b] if b is not None else []));scene.camera(pts,o['az'],o['el'],1.03);return c,wr
 EX={}
 for m in('ex_a','ex_b','ex_c','ex_d'):
     if os.path.exists(m+'.py'): EX.update(importlib.import_module(m).EX)

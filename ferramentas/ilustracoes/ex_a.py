@@ -22,7 +22,7 @@ def pernas_banco(b,ang):
 def supino(g,t,ang=0,gw=.36,tipo='barra',top=None):
     e=Eq();b=deitado(g,ang,pel=(0,.60,0) if ang<0 else None);S=b.S()
     lo=b.c(gw,1.31 if ang<=0 else 1.36,.175);hi=S+V3(0,.575,0)+V3(gw*.92-.209,-.02,-.0)
-    if tipo=='halter': lo=b.c(.36,1.33,.13);hi=S+V3(-.10,.565,0)
+    if tipo=='halter': lo=b.c(.36,1.33,.13);hi=V3(.155,S[1]+.565,S[2])
     if gw<.25: lo=b.c(gw,1.25,.175);hi=S+V3(gw-.209,.58,0)
     c=L(hi,lo,t);el=L(b.cd(1,-.3,-.5),b.cd(1,-.55,-.7) if gw>.25 else b.cd(.35,-1,-.4),t)
     base_banco(e,b,ang)
