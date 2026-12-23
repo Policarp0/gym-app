@@ -37,7 +37,8 @@ export default function RootLayout() {
     <ProvedorDeDados carregando={<View style={{ flex: 1, backgroundColor: cores.fundo }} />}>
       <ProvedorDeTema>
         <ProvedorDeConta>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo }, animation: 'slide_from_right' }}>
+          {/* Função, e não objeto: assim a cor é lida depois que o tema (claro ou escuro) foi aplicado. */}
+          <Stack screenOptions={() => ({ headerShown: false, contentStyle: { backgroundColor: cores.fundo }, animation: 'slide_from_right' })}>
             <Stack.Screen name="(abas)" />
             <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />
             <Stack.Screen name="catalogo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
