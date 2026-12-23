@@ -246,7 +246,7 @@ def _(g,t):
 @ex('abdominal-declinado',72,12)
 def _(g,t):
     e=Eq();b=Bd(g,(0,.62,0),ax(X,L(-108,-62,t)),flex=L(0,40,t),neck=L(4,10,t),dist=[.15,.22,.23,.22,.18]);r0=Bd(g,(0,.62,0),ax(X,-108));e.pad(r0,.80,1.78);p=r0.r(0,.95,-.19);q=r0.r(0,1.65,-.19);e.perna(p,.36);e.perna(q,.36);l=r0.leg(62,98,abd=0);a=np.asarray(l['ankle'])*[0,1,1]+r0.rd(0,-.02,.10);e.rolo(a,w=.5);e.cyl(a,r0.r(0,.80,-.20),.022,'quadro')
-    B=[dict(wrist=b.c(-s*.10,1.34,.185),dir=b.cd(-s*.8,.62,0),palm=b.cd(0,0,-1),elbow=b.cd(s*.9,-.7,.2),curl=.1) for s in(1,-1)];B=[dict(wrist=b.c(s*.085,1.27+.02*(s<0),.175+.03*(s<0)),dir=b.cd(-s*.8,.62,0),palm=b.cd(0,0,-1),elbow=b.cd(s*.9,-.7,.2),curl=.1) for s in(1,-1)];return b.out(B,sym(r0.leg(62,98,abd=8))),e
+    B=[orelha(b,1),orelha(b,-1)];return b.out(B,sym(r0.leg(62,98,abd=8))),e
 def lenhador(g,t,pal=False):
     e=Eq();e.torre([-1.05,0,.10],2.1,X,w=.28)
     if pal:
@@ -258,3 +258,7 @@ ex('rotacao-polia',28,10)(lambda g,t:lenhador(g,t));ex('pallof-press',35,10)(lam
 @ex('flexao-lateral',10,8)
 def _(g,t):
     e=Eq();b=Bd(g,(0,ST,0),side=L(-26,16,t)*-1);S=b.S(-1);c=S+V3(-.05,-.60,.01);c=b.S(-1)+nz(V3(-.05,-1,.02)+b.cd(-.08,-.6,0))*.60;e.halter(c,Z,1.1);return b.out([orelha(b,1),G(c,Z,(-.4,0,-1))],sym(pe(.13,0,12))),e
+# ===== câmera por exercício, para o agonista aparecer
+CAMERA={'abdominal-declinado':(96,26),'triceps-polia':(118,10),'triceps-corda':(118,10),'triceps-banco':(118,14),'mergulho-maquina':(98,14),'abducao':(108,16),'abducao-elastico':(158,10),'swing-kettlebell':(118,10),
+ 'flexao':(38,3),'flexao-joelhos':(38,3),'flexao-inclinada':(38,0),'flexao-declinada':(38,3),'flexao-diamante':(98,16),'prancha':(48,3),'escalador':(58,4),'superman':(112,32),'perdigueiro':(115,30),'hiperextensao':(125,24),
+ 'pallof-press':(62,12),'rosca-maquina':(82,14),'hidrante':(150,24)}

@@ -1289,7 +1289,7 @@ const LINHAS: Linha[] = [
     'abdominal-declinado', 'Abdominal no banco declinado', 'Banco',
     ['abdomen'], [],
     [
-      'Prenda as pernas no apoio e cruze os braços no peito.',
+      'Prenda as pernas no apoio e deixe as mãos atrás da cabeça.',
       'Suba o tronco contraindo o abdômen.',
       'Desça devagar.',
     ],

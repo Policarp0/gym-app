@@ -3,7 +3,7 @@ from rig import *;from kit import Eq
 from PIL import Image
 import meta
 r=Rig()
-CORPO,PRI,SEC,MUS='#a1a1aa','#FFD400','#8a7400',os.environ.get('MUS','#7c7d87')
+CORPO,PRI,SEC,MUS='#a1a1aa','#FFD400','#FF9F0A',os.environ.get('MUS','#7c7d87')
 MUSC=set('peito costas trapezio ombros biceps triceps antebracos abdomen obliquos lombar gluteos quadriceps posteriores adutores panturrilhas'.split())
 FIX={'cabelo':'#2e2e33','short':'#222225','rosto':CORPO,'brilho':CORPO}
 def cores(i):
@@ -38,6 +38,7 @@ def prepara(i):
 EX={}
 for m in('ex_a','ex_b','ex_c','ex_d'):
     if os.path.exists(m+'.py'): EX.update(importlib.import_module(m).EX)
+for _i,(_a,_e) in importlib.import_module('ex_d').CAMERA.items(): EX[_i][1].update(az=_a,el=_e)
 def init(res,spp): scene.init(res,spp);scene.mat('base','#5b5b62',.8)
 if __name__=='__main__':
     out=sys.argv[1];ids=sys.argv[2:] or list(EX)
