@@ -3,4 +3,3 @@ ara3d-data*
 *.pkl
 glb/
 __pycache__/
-*.png

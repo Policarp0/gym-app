@@ -70,7 +70,7 @@ def campos(P,V=None,W=W):
     tronco=(.55-wb)*2.0
     zc=np.interp(y,[-1,1,2.5,4,5.5],[.05,.1,.15,.2,.1]); th=np.degrees(np.arctan2(x,z-zc))
     T=lambda pts,k=.021: poli(th*k,y,[(a*k,b) for a,b in pts])
-    c={}; S={}; ang=lambda ox,oy,k: np.arctan2(y-oy,ox-x)*k
+    c={}
     # tronco (referência: média dos dois corpos)
     c['peito']=np.minimum.reduce([poli(x,y,DEF['peito']),(z+.35)*1.2,tronco+.35])
     c['abdomen']=np.minimum.reduce([poli(x,y,DEF['abdomen']),z-.2,x])
@@ -80,40 +80,27 @@ def campos(P,V=None,W=W):
     c['costas']=np.minimum(T(DEF['costas']),tronco)
     c['lombar']=np.minimum(poli(x,y,DEF['lombar']),-z+.1)
     c['gluteos']=np.minimum(T(DEF['gluteos'],.024),.6-0*y)
-    S['peito']=ang(2.35,4.25,1.5); S['abdomen']=x; S['obliquos']=y*.8+th*.021*.75; S['trapezio']=ang(2.3,5.2,1.7)
-    S['costas']=np.arctan2(y-4.75,2.3-th*.0128)*2.2; S['lombar']=x+.15*y; S['gluteos']=y*.75+th*.024*.7
-    # só relevo: serrátil (dedos na lateral das costelas) e esternocleidomastoideo
-    on=np.cos((y*1.0+th*.012)*2*np.pi/.42)
-    c['_serratil']=np.minimum.reduce([T([(50,3.95),(74,3.7),(80,2.75),(60,2.9)]),tronco,on*.09]); S['_serratil']=y+th*.012
-    ycl=np.interp(y,[5.3,6.9],[.14,.78]); c['_esterno']=np.minimum.reduce([.13-np.abs(x-ycl)*.85,(z-.0)*1.,poli(x,y,[(0,5.35),(1.2,5.35),(1.2,6.9),(0,6.9)])]); S['_esterno']=x-ycl
     # braço
     t,f,r,L=eixo(q,omb,cot,pun-cot,np.array([1.,1,0])); k=.0105
     M=lambda pts:np.minimum(poli(f*k,t*L,[(a*k,b*L) for a,b in pts]),(wb-.5)*2)
     af=f%360
     c['biceps']=M(DEF['biceps'])
     c['triceps']=np.minimum(poli(af*k,t*L,[(a*k,b*L) for a,b in DEF['triceps']]),(wb-.5)*2)
-    S['biceps']=f*k+.12*t; S['triceps']=af*k
-    c['_braquial']=np.minimum(poli(f*k,t*L,[(a*k,b*L) for a,b in [(68,.52),(82,.6),(80,.97),(50,.97),(58,.8)]]),(wb-.5)*2); S['_braquial']=f*k
-    S['ombros']=np.degrees(np.arctan2((q-omb)@Z,(q-omb)@un(X+np.array([0,1,0]))))*.017
     # deltoide: cápsula que afina até a inserção
     a=omb+np.array(DEF['delt_a']); b=omb+(cot-omb)*.56+np.array([.28,.28,0]); s=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1)
     c['ombros']=(DEF['delt_r'][0]*(1-s)+DEF['delt_r'][1]*s)-np.linalg.norm(q-a-s[:,None]*(b-a),axis=1)
     t,f,r,L=eixo(q,cot,pun,np.array([0,0,1.]),X)
     c['antebracos']=np.minimum.reduce([(t-.03)*L,(.80-t)*L,(W[:,grupo(['lowerarm','wrist'])].sum(1)-.5)*2])
-    S['antebracos']=np.abs(f)*.0085+t*.55
     # perna
     wl=W[:,grupo(['upperleg','lowerleg','foot'])].sum(1)
     t,f,r,L=eixo(q,qua,joe,Z,X); k=.0145; af=f%360
     R=lambda pts,ang=f:poli(ang*k,t*L,[(a*k,b*L) for a,b in pts])
     c['quadriceps']=np.maximum.reduce([R(p) for p in DEF['quadriceps']])
-    S['quadriceps']=f*k+.25*t; S['adutores']=f*k+t*1.1; S['posteriores']=af*k
     c['adutores']=R(DEF['adutores']); c['posteriores']=np.maximum.reduce([R(p,af) for p in DEF['posteriores']])
     t,f,r,L=eixo(q,joe,tor,Z,X); k=.0105; af=f%360
     c['panturrilhas']=np.maximum.reduce([poli(af*k,t*L,[(a*k,b*L) for a,b in p]) for p in DEF['panturrilhas']])
-    S['panturrilhas']=af*k; S['_tibial']=f*k
-    c['_tibial']=np.maximum(poli(f*k,t*L,[(a*k,b*L) for a,b in [(8,.1),(40,.07),(48,.3),(30,.62),(12,.72),(6,.4)]]),poli(f*k,t*L,[(a*k,b*L) for a,b in [(56,.1),(84,.1),(88,.4),(76,.75),(60,.7),(54,.35)]]))
-    for k_ in('_tibial','quadriceps','adutores','posteriores','panturrilhas','gluteos'): c[k_]=np.minimum(c[k_],(.5-wb)*2)
-    return c,S
+    for k_ in('quadriceps','adutores','posteriores','panturrilhas','gluteos'): c[k_]=np.minimum(c[k_],(.5-wb)*2)
+    return c
 DEF=dict(
  peito=[(.05,4.75),(.5,5.02),(1.3,4.98),(1.85,4.5),(1.62,3.85),(1.2,3.4),(.65,3.2),(.05,3.38)],
  abdomen=[(.0,3.22),(.5,3.05),(.72,2.6),(.70,1.5),(.5,.75),(.2,.3),(0,.25)], cortes_abd=[2.72,2.2,1.65],
@@ -125,7 +112,7 @@ DEF=dict(
  biceps=[(-62,.36),(0,.26),(55,.38),(66,.65),(42,.95),(0,1.01),(-42,.95),(-74,.65)],
  triceps=[(112,.4),(180,.12),(250,.2),(285,.42),(278,.8),(230,.97),(140,.97),(88,.8),(82,.6)],
  delt_a=(.22,-.16,.0), delt_r=(.93,.40),
- quadriceps=[[(-20,.1),(29,.06),(37,.5),(20,.87),(-12,.87),(-26,.5)],[(27,.08),(82,.12),(94,.45),(74,.82),(30,.96),(23,.86),(35,.5)],[(-29,.40),(-70,.5),(-82,.75),(-52,.97),(-20,.97),(-15,.87)]],
+ quadriceps=[[(-20,.1),(22,.06),(32,.5),(20,.87),(-12,.87),(-26,.5)],[(27,.08),(82,.12),(94,.45),(74,.82),(30,.96),(23,.86),(35,.5)],[(-29,.40),(-70,.5),(-82,.75),(-52,.97),(-20,.97),(-15,.87)]],
  adutores=[(-28,.17),(-60,.13),(-108,.15),(-114,.45),(-82,.62),(-68,.46),(-32,.36)],
  posteriores=[[(98,.27),(177.5,.25),(177.5,.72),(150,.95),(118,.97),(100,.6)],[(182.5,.25),(242,.22),(244,.55),(260,.8),(234,.99),(205,.95),(182.5,.72)]],
  panturrilhas=[[(92,.07),(140,.0),(177,.04),(177,.52),(150,.6),(108,.44)],[(183,.04),(220,.0),(262,.07),(266,.37),(232,.66),(183,.54)]],
