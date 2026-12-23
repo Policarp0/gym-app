@@ -56,7 +56,7 @@ export default function Concluido() {
   const faltam = status.meta - status.concluidos;
 
   let titulo = 'Treino concluído!';
-  let fala = faltam > 0 ? `Mais um! Faltam ${faltam} ${faltam === 1 ? 'treino' : 'treinos'} para fechar a semana.` : 'Treino feito. Bora manter o ritmo!';
+  let fala = faltam > 0 ? `Mais um! ${faltam === 1 ? 'Falta 1 treino' : `Faltam ${faltam} treinos`} para fechar a semana.` : 'Treino feito. Bora manter o ritmo!';
   if (semanaFechada) {
     titulo = 'Semana concluída!';
     fala = `Você fechou todos os treinos da semana. Ofensiva de ${ofensiva.atual} ${ofensiva.atual === 1 ? 'semana' : 'semanas'}!`;
