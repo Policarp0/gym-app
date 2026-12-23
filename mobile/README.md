@@ -16,7 +16,7 @@ Para ver no navegador do computador: `npx expo start --web`.
 
 1. Crie um projeto gratuito em https://supabase.com.
 2. No **SQL Editor**, rode o arquivo `../supabase/schema.sql`.
-3. Copie `.env.example` para `.env` e preencha com a URL e a chave `anon` (Project Settings > API).
+3. Copie `.env.example` para `.env` e preencha com a Project URL e a publishable key (`sb_publishable_...`), que ficam no botão **Connect** do painel.
 4. Em Authentication > Providers, deixe "Email" ligado.
 
 Sem o `.env`, o app funciona normalmente, só sem a parte social.

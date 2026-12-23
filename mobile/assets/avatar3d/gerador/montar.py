@@ -4,16 +4,27 @@ GAP=.032; ALT=dict(abdomen=.10,obliquos=.07,trapezio=.09,lombar=.08,antebracos=.
 f1,m1=cc(F,NB); f2,m2=cc(f1,m1.shape[0]); M=(m2@m1).tocsr(); n2=M.shape[0]
 Wn=M@W
 T2=np.concatenate([f2[:,[0,1,2]],f2[:,[0,2,3]]])
-ref=referencia(); C=campos(ref,M@ref[:NB],Wn); K=list(C); D=np.stack([C[k] for k in K],1)
-FI=np.stack([np.minimum(D[:,i],(D[:,i]-np.max(np.delete(D,i,1),1))/2)-GAP for i in range(len(K))],1)
-L=lap(f2,n2); FI=np.clip(FI,-.6,.6)
-for _ in range(5): FI=.4*FI+.6*(L@FI)
+L=lap(f2,n2)
 cab=grupo(['head','jaw','eye','levator','oculi','orbicularis','oris','risorius','special','temporalis','tongue'])
-# short neutro: da cintura baixa até o alto da coxa
-rv=M@ref[:NB]; jq=ref[J['upperleg01.L']].mean(0); jj=ref[J['lowerleg01.L']].mean(0); dd=(jj-jq)/np.linalg.norm(jj-jq)
-ax_=np.c_[np.abs(rv[:,0]),rv[:,1:]]; tc=(ax_-jq)@dd
-SH=np.minimum(1.02-rv[:,1],1.02-np.maximum(tc,0)); SH=np.minimum(SH,(.5-Wn[:,grupo(BR)].sum(1))*3)
-for _ in range(4): SH=.4*SH+.6*(L@SH)
+def molde(sexo):
+    """Áreas dos músculos (FI) e da roupa (SH) em cada vértice, desenhadas sobre o corpo de cada sexo."""
+    if sexo=='male': ref=referencia(); de=DEF
+    else: ref=corpo('female',.38,FORMA_F); ref[:,1]-=(ref[:NB,1].min()+ref[:NB,1].max())/2; ref[:,2]-=.15; de=DEF_F
+    rv=M@ref[:NB]; C=campos(ref,rv,Wn,de); K=list(C); D=np.stack([C[k] for k in K],1)
+    FI=np.stack([np.minimum(D[:,i],(D[:,i]-np.max(np.delete(D,i,1),1))/2)-GAP for i in range(len(K))],1); FI=np.clip(FI,-.6,.6)
+    for _ in range(5): FI=.4*FI+.6*(L@FI)
+    if sexo=='female':  # bordas mais redondas; abdômen, quadríceps e trapézio perderiam as divisões
+        g=[i for i,k in enumerate(K) if k not in('abdomen','quadriceps','trapezio')]
+        for _ in range(6): FI[:,g]=.4*FI[:,g]+.6*(L@FI[:,g])
+    # short neutro: da cintura baixa até o alto da coxa
+    jq=ref[J['upperleg01.L']].mean(0); jj=ref[J['lowerleg01.L']].mean(0); dd=(jj-jq)/np.linalg.norm(jj-jq)
+    ax_=np.c_[np.abs(rv[:,0]),rv[:,1:]]; tc=(ax_-jq)@dd; wb=Wn[:,grupo(BR)].sum(1)
+    SH=np.minimum(1.02-rv[:,1],1.02-np.maximum(tc,0)); SH=np.minimum(SH,(.5-wb)*3)
+    if sexo=='female':  # top: faixa no busto e alças
+        faixa=np.minimum(rv[:,1]-2.78,3.95-rv[:,1]); alca=np.minimum(.11-np.abs(ax_[:,0]-.78),rv[:,1]-3.8)
+        SH=np.maximum(SH,np.minimum(np.maximum(faixa,alca),(.42-wb)*2))
+    for _ in range(4): SH=.4*SH+.6*(L@SH)
+    return K,FI,SH
 def simp(P,T,alvo,err):
     P32=P.astype(np.float32).copy(); idx=T.ravel().astype(np.uint32).copy(); dst=np.zeros_like(idx)
     n=mo.simplify(dst,idx,P32,target_index_count=int(alvo*3)//3*3,target_error=err,options=0)
@@ -29,7 +40,7 @@ def esfera(nu,nv,f):
             if j<nv-1: T.append((q,r,s))
     return f(d),np.array(T),d
 def montar(sexo,musc,orc):
-    P=corpo(sexo,musc); q=P[:NB]; P[:,1]-=(q[:,1].min()+q[:,1].max())/2; P[:,2]-=.15
+    K,FI,SH=molde(sexo); P=corpo(sexo,musc,FORMA_F if sexo=='female' else {}); q=P[:NB]; P[:,1]-=(q[:,1].min()+q[:,1].max())/2; P[:,2]-=.15
     # alisa detalhes que não interessam (seios, virilha, umbigo)
     L0=lap(F,NB); q=P[:NB].copy(); s=np.zeros(NB)
     for c,r,g in [(np.array([0,P[J['upperleg01.L']].mean(0)[1]-.9,.0]),1.0,.8)]:
@@ -45,7 +56,7 @@ def montar(sexo,musc,orc):
     R=M@q; R=R; N=normais(R,T2)
     puf=np.zeros(n2)
     for i,k in enumerate(K):
-        u=np.clip(FI[:,i]/LARG,0,1); puf=np.maximum(puf,ALT.get(k,.11)*np.sqrt(1-(1-u)**2))
+        u=np.clip(FI[:,i]/LARG,0,1); puf=np.maximum(puf,(1 if sexo=='male' else .8)*ALT.get(k,.11)*np.sqrt(1-(1-u)**2))
     Rp=R+N*puf[:,None]
     wh=Wn[:,cab].sum(1); TT=T2[(wh[T2]<.93).all(1)]
     out={}
@@ -62,7 +73,7 @@ def montar(sexo,musc,orc):
         a=np.linalg.norm(np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]),axis=1).sum()/2
         poe(k,p,t,X,max(260,a*orc['dens']),.0035)
     # cabeça própria: manequim simpático
-    H=(hy1-hy0); esc=1.06; c=np.array([0,hy0+H*.53,hz+.06]); ry=H*.53*esc; rx=H*.375*esc*(.98 if sexo=='male' else .95); rz=H*.44*esc
+    H=(hy1-hy0); esc=1.06 if sexo=='male' else .97; c=np.array([0,hy0+H*.53,hz+.06]); ry=H*.53*esc; rx=H*.375*esc*(.98 if sexo=='male' else .95); rz=H*.44*esc
     def forma(d,f=1.):
         y=d[:,1]; k=np.where(y<0,1-(.20 if sexo=='male' else .27)*(-y)**1.6,1); return c+np.c_[np.sign(d[:,0])*np.abs(d[:,0])**.94*rx*k,y*ry,d[:,2]*rz*np.where((y<0)&(d[:,2]<0),1-.25*(-y)**1.5,1)*np.where(y<0,1-.10*(-y)**2,1)]*[f,f,f]
     wt=np.zeros(len(bn)); wt[bn.index('head')]=1
@@ -123,6 +134,6 @@ def posa(o,P,g):
 ORC=dict(base=9000,short=1500,dens=190)
 if __name__=='__main__':
     res={}
-    for s,m in(('male',.8),('female',.62)):
+    for s,m in(('male',.8),('female',.38)):
         o,P=montar(s,m,ORC); res[s]=(o,P); print(s,'tri',sum(len(x['t']) for x in o.values()),'vert',sum(len(x['p']) for x in o.values()),{k:len(x['t']) for k,x in o.items()})
     pickle.dump(res,open('res.pkl','wb'))

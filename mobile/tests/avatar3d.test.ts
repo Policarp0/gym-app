@@ -1,16 +1,16 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 
 import { EXERCICIOS_POR_ID, MUSCULOS } from '@/domain/catalogo';
 import type { Sessao } from '@/domain/tipos';
 
-import { criarCamera, diferencaDeAngulo, pecaNoPonto } from './camera';
-import { contornoDaPeca, lerModelo } from './malha';
-import feminino from './modelos/feminino';
-import masculino from './modelos/masculino';
-import { IDS_DE_MUSCULO } from './musculos';
-import { intensidadesDaSemana, progressoDoMusculo } from './progressoDoMusculo';
+import { criarCamera, diferencaDeAngulo, pecaNoPonto } from '@/avatar3d/camera';
+import { contornoDaPeca, lerModelo } from '@/avatar3d/malha';
+import feminino from '@/avatar3d/modelos/feminino';
+import masculino from '@/avatar3d/modelos/masculino';
+import { IDS_DE_MUSCULO } from '@/avatar3d/musculos';
+import { intensidadesDaSemana, progressoDoMusculo } from '@/avatar3d/progressoDoMusculo';
 
 const AGORA = new Date(2026, 11, 23, 18).getTime(); // quarta-feira
 const dia = (d: number) => new Date(2026, 11, d, 10).getTime();

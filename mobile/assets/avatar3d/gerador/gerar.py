@@ -61,8 +61,9 @@ def eixo(q,a,b,frente,lateral):
     """Coordenadas de membro: t (0 em a, 1 em b), ângulo (0 = frente, + = lateral), raio."""
     d=b-a; L=np.linalg.norm(d); d=d/L; f=un(frente-d*(frente@d)); l=np.cross(d,f); l=l*np.sign(l@lateral)
     r=q-a; return r@d/L, np.degrees(np.arctan2(r@l,r@f)), np.linalg.norm(r-np.outer(r@d,d),axis=1), L
-def campos(P,V=None,W=W):
+def campos(P,V=None,W=W,DEF=None):
     """Campo de cada músculo nos vértices do corpo de referência (lado esquerdo espelhado)."""
+    DEF=DEF or globals()['DEF']
     q=(P[:NB] if V is None else V).copy(); q[:,0]=np.abs(q[:,0]); j=lambda n:P[J[n+'.L']].mean(0) if n+'.L' in J else P[J[n]].mean(0)
     X=np.array([1.,0,0]); Z=np.array([0,0,1.]); x,y,z=q.T
     omb,cot,pun,qua,joe,tor=map(j,['upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'])
@@ -87,7 +88,7 @@ def campos(P,V=None,W=W):
     c['biceps']=M(DEF['biceps'])
     c['triceps']=np.minimum(poli(af*k,t*L,[(a*k,b*L) for a,b in DEF['triceps']]),(wb-.5)*2)
     # deltoide: cápsula que afina até a inserção
-    a=omb+np.array(DEF['delt_a']); b=omb+(cot-omb)*.56+np.array([.28,.28,0]); s=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1)
+    a=omb+np.array(DEF['delt_a']); b=omb+(cot-omb)*.56+np.array([DEF['delt_b'],DEF['delt_b'],0]); s=np.clip((q-a)@(b-a)/((b-a)@(b-a)),0,1)
     c['ombros']=(DEF['delt_r'][0]*(1-s)+DEF['delt_r'][1]*s)-np.linalg.norm(q-a-s[:,None]*(b-a),axis=1)
     t,f,r,L=eixo(q,cot,pun,np.array([0,0,1.]),X)
     c['antebracos']=np.minimum.reduce([(t-.03)*L,(.80-t)*L,(W[:,grupo(['lowerarm','wrist'])].sum(1)-.5)*2])
@@ -111,12 +112,30 @@ DEF=dict(
  gluteos=[(176,1.1),(150,1.45),(105,1.25),(85,.7),(90,.0),(118,-.55),(155,-.65),(176,-.4)],
  biceps=[(-62,.36),(0,.26),(55,.38),(66,.65),(42,.95),(0,1.01),(-42,.95),(-74,.65)],
  triceps=[(112,.4),(180,.12),(250,.2),(285,.42),(278,.8),(230,.97),(140,.97),(88,.8),(82,.6)],
- delt_a=(.22,-.16,.0), delt_r=(.93,.40),
+ delt_a=(.22,-.16,.0), delt_b=.28, delt_r=(.93,.40),
  quadriceps=[[(-20,.1),(22,.06),(32,.5),(20,.87),(-12,.87),(-26,.5)],[(27,.08),(82,.12),(94,.45),(74,.82),(30,.96),(23,.86),(35,.5)],[(-29,.40),(-70,.5),(-82,.75),(-52,.97),(-20,.97),(-15,.87)]],
  adutores=[(-28,.17),(-60,.13),(-108,.15),(-114,.45),(-82,.62),(-68,.46),(-32,.36)],
  posteriores=[[(98,.27),(177.5,.25),(177.5,.72),(150,.95),(118,.97),(100,.6)],[(182.5,.25),(242,.22),(244,.55),(260,.8),(234,.99),(205,.95),(182.5,.72)]],
  panturrilhas=[[(92,.07),(140,.0),(177,.04),(177,.52),(150,.6),(108,.44)],[(183,.04),(220,.0),(262,.07),(266,.37),(232,.66),(183,.54)]],
 )
+# Mulher: contornos do tronco e do ombro desenhados sobre o corpo dela (coordenadas do próprio modelo feminino).
+# Braços e pernas usam os mesmos ângulos e proporções do osso, então já acompanham os membros dela.
+DEF_F=DEF|dict(
+ peito=[(.07,4.42),(.5,4.64),(1.0,4.60),(1.40,4.15),(1.47,3.6),(1.25,3.2),(.88,3.0),(.45,3.08),(.07,3.35)],
+ abdomen=[(.0,2.85),(.40,2.78),(.58,2.4),(.60,1.5),(.44,.7),(.18,.22),(0,.17)], cortes_abd=[2.42,1.96,1.48],
+ obliquos=[(42,2.62),(60,2.8),(90,2.55),(112,1.9),(108,1.3),(72,.92),(44,.74),(40,1.6)],
+ trapezio=[(.03,5.7),(.5,5.65),(.62,5.2),(1.18,4.95),(1.22,4.55),(.75,3.95),(.32,3.05),(.03,2.4)],
+ costas=[(178.6,4.05),(100,4.15),(76,3.7),(80,3.0),(100,2.55),(125,2.0),(155,1.6),(178.6,2.0)],
+ lombar=[(.03,2.35),(.28,2.2),(.60,1.6),(.55,1.15),(.03,.82)],
+ gluteos=[(176,.95),(150,1.28),(105,1.1),(82,.5),(88,-.2),(118,-.75),(155,-.85),(176,-.55)],
+ delt_a=(.15,-.13,.0), delt_b=.2, delt_r=(.74,.31),
+)
+# Corpo feminino: ombros, costas e braços mais finos, cintura marcada e quadril mais largo.
+FORMA_F={'torso/torso-scale-horiz-decr':.45,'torso/torso-muscle-dorsi-decr':.5,'torso/torso-muscle-pectoral-decr':.3,'torso/torso-vshape-decr':.25,
+ 'hip/hip-scale-horiz-incr':.12,'buttocks/buttocks-volume-incr':.1,'neck/neck-scale-horiz-decr':.5,'neck/neck-scale-depth-decr':.4}
+for l_ in 'lr':
+    FORMA_F|={f'armslegs/{l_}-upperarm-muscle-decr':.3,f'armslegs/{l_}-upperarm-shoulder-muscle-decr':.5,f'armslegs/{l_}-lowerarm-scale-horiz-decr':.3,
+     f'armslegs/{l_}-lowerarm-scale-depth-decr':.3,f'armslegs/{l_}-lowerleg-scale-horiz-decr':.15}
 CORES=dict(peito=0xff6b2c,abdomen=0xffb800,obliquos=0xff9d5c,trapezio=0x8b5cf6,costas=0x2ec4b6,lombar=0x3c9bff,gluteos=0xff6b9d,biceps=0x3ccb5a,triceps=0xff4b4b,ombros=0x3c9bff,antebracos=0xffb800,quadriceps=0x2ec4b6,adutores=0xffb800,posteriores=0xff6b2c,panturrilhas=0x8b5cf6)
 def referencia():
     a,b=corpo('male',.5),corpo('female',.5); 

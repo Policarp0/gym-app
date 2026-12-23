@@ -31,8 +31,8 @@ pip install numpy scipy meshoptimizer
 mkdir -p glb && python montar.py && python exportar.py ../../../src/avatar3d/modelos glb
 ```
 
-Os contornos dos músculos ficam no dicionário `DEF`, em `gerar.py`. A pasta `glb/` recebe os mesmos bonecos com esqueleto, para animação.
+Os contornos dos músculos ficam em `gerar.py`: `DEF` é o homem; `DEF_F` e `FORMA_F` são os contornos e o corpo da mulher, desenhados sobre as formas dela. A pasta `glb/` recebe os mesmos bonecos com esqueleto, para animação.
 
 ## Testes
 
-`avatar3d.test.ts` usa `node:test`: `npx esbuild src/avatar3d/avatar3d.test.ts --bundle --platform=node --outfile=/tmp/t.cjs && node --test /tmp/t.cjs`
+`npm test` roda `tests/avatar3d.test.ts`.
